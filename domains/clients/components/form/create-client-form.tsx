@@ -12,6 +12,7 @@ import { ClientCreatedSummary } from "../client-created-summary";
 import { ClientIdentityFields } from "./client-identity-fields";
 import { FormActions, FormSection } from "@/components/shared/form-layout";
 import { LogoField } from "@/components/shared/logo-field";
+import { ContextDocumentsFields } from "./context-documents-fields";
 
 const EMAIL_HINT = "Recibirá la invitación para activar su cuenta de administrador.";
 
@@ -25,7 +26,7 @@ export function CreateClientForm() {
     formState: { errors },
   } = useForm<CreateClientInput>({
     resolver: zodResolver(createClientSchema),
-    defaultValues: { name: "", taxId: "", administratorEmail: "" },
+    defaultValues: { name: "", taxId: "", administratorEmail: "", documents: [] },
   });
 
   if (createClient.data) {
@@ -63,6 +64,15 @@ export function CreateClientForm() {
               disabled={pending}
             />
           )}
+        />
+      </FormSection>
+
+      <FormSection title="Documentos de contexto para el agente de IA">
+        <ContextDocumentsFields
+          control={control}
+          register={register}
+          errors={errors}
+          disabled={pending}
         />
       </FormSection>
 

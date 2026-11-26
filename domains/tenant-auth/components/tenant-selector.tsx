@@ -1,5 +1,6 @@
 "use client";
 
+import { toTitleCase } from "@/lib/format";
 import { Building2, ChevronRight } from "lucide-react";
 import { FormAlert } from "@/components/shared/form-alert";
 import { roleLabel } from "../content/roles";
@@ -25,7 +26,7 @@ export function TenantSelector({ tenants }: { tenants: SelectableTenant[] }) {
             >
               <Building2 className="size-5 shrink-0 text-petrol" aria-hidden="true" />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-medium text-navy">{tenant.name}</span>
+                <span className="truncate font-medium text-navy">{toTitleCase(tenant.name)}</span>
                 <span className="text-xs text-ink-soft">
                   {tenant.roles.map(roleLabel).join(" · ")}
                 </span>

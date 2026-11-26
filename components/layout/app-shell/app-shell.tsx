@@ -13,8 +13,6 @@ interface AppShellProps {
   navigation: ReactNode;
   /** Bloque bajo la marca (p. ej. el conjunto activo); se oculta con la barra colapsada. */
   sidebarHeader?: ReactNode;
-  /** Distintivo junto a la marca; se oculta con la barra colapsada. */
-  brandBadge?: ReactNode;
   footerLabel: string;
   /** Clave de `localStorage` para recordar si la barra está colapsada. */
   storageKey: string;
@@ -29,7 +27,6 @@ interface AppShellProps {
 export function AppShell({
   navigation,
   sidebarHeader,
-  brandBadge,
   footerLabel,
   storageKey,
   userMenu,
@@ -62,7 +59,6 @@ export function AppShell({
               tone="onDark"
               wordmarkClassName={collapsed ? HIDDEN_WHEN_COLLAPSED : undefined}
             />
-            {brandBadge && <div className={cn(collapsed && "lg:hidden")}>{brandBadge}</div>}
             <Button
               variant="ghost"
               size="icon-sm"

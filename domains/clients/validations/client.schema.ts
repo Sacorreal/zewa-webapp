@@ -3,6 +3,7 @@ import { paginationQueryShape } from "@/lib/api/paginated";
 import { emailField } from "@/lib/validation/credentials";
 import { logoFileField } from "@/lib/validation/logo";
 import { nitField } from "@/lib/validation/nit";
+import { namedDocumentsField } from "@/lib/validation/document";
 import { CLIENT_SORTS, CLIENT_STATUSES } from "../types/client.types";
 
 export const CLIENT_NAME_MAX_LENGTH = 150;
@@ -20,6 +21,7 @@ export const createClientSchema = z.object({
   taxId: taxIdSchema,
   administratorEmail: emailField,
   logo: logoFileField,
+  documents: namedDocumentsField,
 });
 
 export const updateClientSchema = z.object({

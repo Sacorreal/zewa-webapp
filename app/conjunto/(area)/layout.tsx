@@ -4,7 +4,6 @@ import {
   TenantUserMenu,
   TenantUserMenuSkeleton,
 } from "@/domains/tenant-auth/components/tenant-user-menu";
-import { LawBadge } from "@/domains/tenant-dashboard/components/law-badge";
 import { TenantNavigation } from "@/domains/tenant-dashboard/components/tenant-navigation";
 import { TenantSessionNavigation } from "@/domains/tenant-dashboard/components/tenant-session-navigation";
 import {
@@ -20,7 +19,6 @@ import {
 export default function TenantWorkspaceLayout({ children }: LayoutProps<"/conjunto">) {
   return (
     <AppShell
-      brandBadge={<LawBadge />}
       sidebarHeader={
         <Suspense fallback={<TenantSidebarCardSkeleton />}>
           <TenantSidebarCard />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building, FileWarning, House, Settings, Users } from "lucide-react";
+import { FileWarning, House, Settings } from "lucide-react";
 import { type NavSection, SidebarNav } from "@/components/layout/app-shell/sidebar-nav";
 import { TENANT_ROUTES } from "../content/tenant-routes";
 
@@ -8,19 +8,15 @@ const HOME: NavSection = {
   items: [{ href: TENANT_ROUTES.home, label: "Inicio", icon: House, exact: true }],
 };
 
-/** Secciones del MVP: procesos sancionatorios por inasistencia a la asamblea y su base de datos. */
+/**
+ * Secciones del MVP. Inmuebles y censo son pestañas del perfil del conjunto
+ * (datos que cambian poco), no opciones del menú principal.
+ */
 const ADMINISTRATION: readonly NavSection[] = [
   {
-    title: "Asamblea",
+    title: "Procesos sancionatorios",
     items: [
-      { href: TENANT_ROUTES.sanctions, label: "Procesos sancionatorios", icon: FileWarning },
-    ],
-  },
-  {
-    title: "Copropiedad",
-    items: [
-      { href: TENANT_ROUTES.properties, label: "Inmuebles", icon: Building },
-      { href: TENANT_ROUTES.census, label: "Censo", icon: Users },
+      { href: TENANT_ROUTES.sanctions, label: "Inasistencia a asamblea", icon: FileWarning },
     ],
   },
   {

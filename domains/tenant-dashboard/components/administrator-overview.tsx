@@ -1,4 +1,4 @@
-import { ArrowRight, Building, FileWarning, Settings, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, FileWarning, Settings, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { StatCardsSkeleton } from "@/components/shared/stat-cards";
@@ -15,27 +15,15 @@ interface Shortcut {
 
 const SHORTCUTS: readonly Shortcut[] = [
   {
-    href: TENANT_ROUTES.properties,
-    title: "Inmuebles",
-    description: "Registra torres, apartamentos y coeficientes, o cárgalos desde un CSV.",
-    icon: Building,
-  },
-  {
-    href: TENANT_ROUTES.census,
-    title: "Censo",
-    description: "Propietarios y arrendatarios de cada inmueble, con carga masiva.",
-    icon: Users,
-  },
-  {
     href: TENANT_ROUTES.sanctions,
-    title: "Procesos sancionatorios",
-    description: "Inasistencia a la asamblea. Próximamente.",
+    title: "Inasistencia a asamblea",
+    description: "Procesos sancionatorios por inasistencia a la asamblea. Próximamente.",
     icon: FileWarning,
   },
   {
     href: TENANT_ROUTES.profile,
     title: "Perfil del conjunto",
-    description: "Nombre, logo y datos de contacto de la copropiedad.",
+    description: "Datos generales, inmuebles y censo de la copropiedad.",
     icon: Settings,
   },
 ];
@@ -50,7 +38,7 @@ export async function AdministratorOverview() {
       <Suspense fallback={<StatCardsSkeleton />}>
         <PropertiesSummaryCards />
       </Suspense>
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-4 sm:grid-cols-2">
         {SHORTCUTS.map(({ href, title, description, icon: Icon }) => (
           <li key={href}>
             <Link

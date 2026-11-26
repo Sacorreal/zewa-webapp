@@ -1,3 +1,4 @@
+import type { TenantDocument } from "@/domains/tenant-documents/types/tenant-document.types";
 import type { Paginated } from "@/lib/api/paginated";
 
 /** Contratos de zewa-api para el panel global (`/admin/clients`). */
@@ -59,6 +60,8 @@ export interface ClientDetail extends ClientSummary {
   updatedAt: string;
   memberships: ClientMembership[];
   invitation: ClientInvitation | null;
+  /** Documentos de contexto del agente de IA (reglamento, manuales...). */
+  documents: TenantDocument[];
   history: ClientAuditEntry[];
 }
 

@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { ApiError } from "@/lib/api/api-error";
+import { parseDocumentUpload } from "@/lib/actions/parse-document-upload";
 import { optionalFile, parseInput } from "@/lib/actions/parse-input";
 import { zewaApi } from "@/lib/api/zewa-api.server";
+import { appendNamedDocuments, readNamedDocuments } from "@/lib/forms/named-documents";
 import { requireAdminSession, withAdminSession } from "@/lib/auth/admin-session.server";
 import type {
   ClientCreated,
@@ -15,6 +17,8 @@ import type {
   ClientSummary,
   InvitationDelivery,
 } from "../types/client.types";
+import type { TenantDocument } from "@/domains/tenant-documents/types/tenant-document.types";
+import { documentIdSchema } from "@/domains/tenant-documents/validations/tenant-document.schema";
 import {
   changeStatusSchema,
   clientIdSchema,
@@ -76,6 +80,7 @@ export async function createClient(formData: FormData): Promise<ActionResult<Cli
       taxId: formData.get("taxId"),
       administratorEmail: formData.get("administratorEmail"),
       logo: optionalFile(formData.get("logo")),
+      documents: readNamedDocuments(formData),
     });
 
     const body = new FormData();
@@ -83,6 +88,7 @@ export async function createClient(formData: FormData): Promise<ActionResult<Cli
     body.set("taxId", input.taxId);
     body.set("administratorEmail", input.administratorEmail);
     if (input.logo) body.set("logo", input.logo);
+    appendNamedDocuments(body, input.documents);
 
     const created = await withAdminSession((config) =>
       zewaApi.post<ClientCreated>(CLIENTS_PATH, body, config).then(({ data }) => data),
@@ -116,6 +122,38 @@ export async function updateClient(
     );
     refreshAdminViews();
     return updated;
+  });
+}
+
+export async function addClientDocument(
+  id: string,
+  formData: FormData,
+): Promise<ActionResult<TenantDocument>> {
+  return runAction(async () => {
+    assertClientId(id);
+    const body = parseDocumentUpload(formData);
+
+    const document = await withAdminSession((config) =>
+      zewaApi
+        .post<TenantDocument>(`${CLIENTS_PATH}/${id}/documents`, body, config)
+        .then(({ data }) => data),
+    );
+    refreshAdminViews();
+    return document;
+  });
+}
+
+export async function removeClientDocument(
+  id: string,
+  documentId: string,
+): Promise<ActionResult<void>> {
+  return runAction(async () => {
+    assertClientId(id);
+    parseInput(documentIdSchema, documentId);
+    await withAdminSession((config) =>
+      zewaApi.delete(`${CLIENTS_PATH}/${id}/documents/${documentId}`, config),
+    );
+    refreshAdminViews();
   });
 }
 

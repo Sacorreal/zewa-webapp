@@ -14,6 +14,8 @@ import {
   MembershipStatusBadge,
 } from "../status-pill";
 import { ClientStatusActions } from "./client-status-actions";
+import { TenantDocumentsManager } from "@/domains/tenant-documents/components/tenant-documents-manager";
+import { addClientDocument, removeClientDocument } from "../../services/clients.actions";
 
 export function ClientDetail({ client }: { client: ClientDetailData }) {
   const invitation = client.invitation;
@@ -90,6 +92,14 @@ export function ClientDetail({ client }: { client: ClientDetailData }) {
           </ul>
         </Panel>
       </div>
+
+      <Panel title="Documentos de contexto para el agente de IA">
+        <TenantDocumentsManager
+          documents={client.documents}
+          addAction={addClientDocument.bind(null, client.id)}
+          removeAction={removeClientDocument.bind(null, client.id)}
+        />
+      </Panel>
 
       <Panel title="Historial de cambios">
         {client.history.length === 0 ? (

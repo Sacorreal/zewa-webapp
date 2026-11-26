@@ -1,3 +1,4 @@
+import { toTitleCase } from "@/lib/format";
 import { TenantLogo } from "@/components/shared/tenant-logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireTenantSession } from "@/lib/auth/tenant-session.server";
@@ -13,7 +14,7 @@ export async function TenantSidebarCard() {
         <span className="text-[0.625rem] font-bold uppercase tracking-wider text-mist">
           Copropiedad activa
         </span>
-        <span className="truncate text-sm font-semibold text-white">{tenant.name}</span>
+        <span className="truncate text-sm font-semibold text-white">{toTitleCase(tenant.name)}</span>
         <span className="truncate text-xs tabular-nums text-mist">NIT {tenant.taxId}</span>
       </div>
     </div>

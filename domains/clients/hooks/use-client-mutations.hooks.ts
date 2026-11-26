@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { notifyError } from "@/lib/actions/notify";
 import { unwrapAction } from "@/lib/actions/unwrap-action";
 import { toFormData } from "@/lib/forms/form-data";
+import { appendNamedDocuments } from "@/lib/forms/named-documents";
 import {
   changeClientStatus,
   createClient,
@@ -15,7 +16,6 @@ import {
 import type { DeliveryStatus } from "../types/client.types";
 import type { CreateClientInput, UpdateClientInput } from "../validations/client.schema";
 
-
 export function notifyInvitationDelivery(status: DeliveryStatus, email: string): void {
   if (status === "SENT") toast.success(`Invitación enviada a ${email}.`);
   else toast.warning(`No se pudo enviar la invitación a ${email}. Puedes reenviarla desde el detalle.`);
@@ -23,8 +23,8 @@ export function notifyInvitationDelivery(status: DeliveryStatus, email: string):
 
 export function useCreateClient() {
   return useMutation({
-    mutationFn: ({ logo, ...fields }: CreateClientInput) =>
-      unwrapAction(createClient(toFormData({ ...fields, logo }))),
+    mutationFn: ({ documents, ...fields }: CreateClientInput) =>
+      unwrapAction(createClient(appendNamedDocuments(toFormData(fields), documents))),
     onSuccess: ({ client, invitation }) => {
       toast.success(`Cliente ${client.name} creado.`);
       notifyInvitationDelivery(invitation.deliveryStatus, invitation.email);

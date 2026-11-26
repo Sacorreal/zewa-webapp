@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/layout/page-header";
+import { SectionHeader } from "@/components/layout/section-header";
 import { Pagination } from "@/components/shared/pagination";
 import { TableSkeleton } from "@/components/shared/table-card";
 import { CensusFilters } from "@/domains/census/components/census-filters";
@@ -13,11 +13,10 @@ import { firstValues, pageHref, type SearchParams } from "@/lib/routing/search-p
 
 export const metadata: Metadata = { title: "Censo" };
 
-export default function CensusPage({ searchParams }: PageProps<"/conjunto/censo">) {
+export default function CensusPage({ searchParams }: PageProps<"/conjunto/perfil/censo">) {
   return (
     <>
-      <PageHeader
-        eyebrow="Copropiedad"
+      <SectionHeader
         title="Censo"
         description="Propietarios y arrendatarios de cada inmueble. Quedan pendientes hasta que confirmen sus datos."
         actions={<CensusToolbar />}

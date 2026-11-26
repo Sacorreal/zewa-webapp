@@ -1,6 +1,9 @@
-import { PageHeader } from "@/components/layout/page-header";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { SectionHeader } from "@/components/layout/section-header";
 import { StatusPill } from "@/components/shared/status-pill";
 import { OccupantsSection } from "@/domains/census/components/occupants-section";
+import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
 import {
   PROPERTY_STATUS_LABELS,
   formatCoefficient,
@@ -22,8 +25,16 @@ export function PropertyDetail({ property }: { property: PropertyDetailData }) {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Inmueble"
+      <SectionHeader
+        leading={
+          <Link
+            href={TENANT_ROUTES.properties}
+            className="flex w-fit items-center gap-1 text-sm font-medium text-petrol hover:underline"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Inmuebles
+          </Link>
+        }
         title={propertyLabel(property)}
         actions={
           <>

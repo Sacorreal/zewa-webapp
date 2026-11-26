@@ -7,7 +7,7 @@ import { getProperty } from "@/domains/properties/services/properties.actions";
 
 export const metadata: Metadata = { title: "Inmueble" };
 
-export default function PropertyPage({ params }: PageProps<"/conjunto/inmuebles/[id]">) {
+export default function PropertyPage({ params }: PageProps<"/conjunto/perfil/inmuebles/[id]">) {
   return (
     <Suspense fallback={<DetailSkeleton />}>
       <PropertyContent params={params} />

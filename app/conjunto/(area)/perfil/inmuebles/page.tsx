@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/layout/page-header";
+import { SectionHeader } from "@/components/layout/section-header";
 import { Pagination } from "@/components/shared/pagination";
 import { StatCardsSkeleton } from "@/components/shared/stat-cards";
 import { TableSkeleton } from "@/components/shared/table-card";
@@ -15,11 +15,10 @@ import { firstValues, pageHref, type SearchParams } from "@/lib/routing/search-p
 
 export const metadata: Metadata = { title: "Inmuebles" };
 
-export default function PropertiesPage({ searchParams }: PageProps<"/conjunto/inmuebles">) {
+export default function PropertiesPage({ searchParams }: PageProps<"/conjunto/perfil/inmuebles">) {
   return (
     <>
-      <PageHeader
-        eyebrow="Copropiedad"
+      <SectionHeader
         title="Inmuebles"
         description="Torres, apartamentos y coeficientes de copropiedad: la base del censo y de los procesos de la asamblea."
         actions={<PropertiesToolbar />}
