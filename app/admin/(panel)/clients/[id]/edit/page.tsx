@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DetailSkeleton } from "@/components/layout/admin/detail-skeleton";
-import { PageHeader } from "@/components/layout/admin/page-header";
+import { DetailSkeleton } from "@/components/layout/detail-skeleton";
+import { PageHeader } from "@/components/layout/page-header";
 import { EditClientForm } from "@/domains/clients/components/form/edit-client-form";
 import { getClient } from "@/domains/clients/services/clients.actions";
 

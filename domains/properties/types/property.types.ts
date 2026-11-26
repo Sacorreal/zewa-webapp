@@ -1,0 +1,62 @@
+import type { Paginated } from "@/lib/api/paginated";
+
+export const PROPERTY_STATUSES = ["PENDING", "CONFIRMED"] as const;
+export type PropertyStatus = (typeof PROPERTY_STATUSES)[number];
+
+export const PROPERTY_OCCUPANCIES = ["OWNER_OCCUPIED", "LEASED", "VACANT"] as const;
+export type PropertyOccupancy = (typeof PROPERTY_OCCUPANCIES)[number];
+
+export const PROPERTY_RELATIONS = ["OWNER", "LESSEE"] as const;
+export type PropertyRelation = (typeof PROPERTY_RELATIONS)[number];
+
+export const OCCUPANT_STATUSES = ["PENDING", "CONFIRMED"] as const;
+export type OccupantStatus = (typeof OCCUPANT_STATUSES)[number];
+
+export const DOCUMENT_TYPES = ["CC", "CE", "TI", "PA", "PPT", "NIT"] as const;
+export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+
+/** Inmueble del conjunto (`GET /tenant/properties`). El estado lo deriva zewa-api. */
+export interface Property {
+  id: string;
+  tower: string;
+  unit: string;
+  coefficient: number;
+  occupancy: PropertyOccupancy | null;
+  status: PropertyStatus;
+  owners: number;
+  lessees: number;
+}
+
+export interface PropertyReference {
+  id: string;
+  tower: string;
+  unit: string;
+}
+
+/** Propietario o arrendatario de un inmueble, con los datos que registra el conjunto. */
+export interface Occupant {
+  id: string;
+  relation: PropertyRelation;
+  status: OccupantStatus;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  documentType: DocumentType | null;
+  documentNumber: string | null;
+  phone: string | null;
+  property: PropertyReference;
+}
+
+export interface PropertyDetail extends Property {
+  occupants: Occupant[];
+}
+
+export interface PropertiesSummary {
+  total: number;
+  coefficientTotal: number;
+  confirmed: number;
+  pending: number;
+  withoutOwners: number;
+}
+
+export type PropertyList = Paginated<Property>;

@@ -3,7 +3,9 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { notifyError } from "@/lib/actions/notify";
 import { unwrapAction } from "@/lib/actions/unwrap-action";
+import { toFormData } from "@/lib/forms/form-data";
 import {
   changeClientStatus,
   createClient,
@@ -13,15 +15,6 @@ import {
 import type { DeliveryStatus } from "../types/client.types";
 import type { CreateClientInput, UpdateClientInput } from "../validations/client.schema";
 
-const notifyError = (error: Error) => toast.error(error.message);
-
-function toFormData(entries: Record<string, string | File | undefined>): FormData {
-  const formData = new FormData();
-  for (const [key, value] of Object.entries(entries)) {
-    if (value !== undefined) formData.set(key, value);
-  }
-  return formData;
-}
 
 export function notifyInvitationDelivery(status: DeliveryStatus, email: string): void {
   if (status === "SENT") toast.success(`Invitación enviada a ${email}.`);

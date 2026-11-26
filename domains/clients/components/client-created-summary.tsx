@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import type { ClientCreated } from "../types/client.types";
-import { ClientLogo } from "./client-logo";
+import { TenantLogo } from "@/components/shared/tenant-logo";
 import { ClientStatusBadge, DeliveryStatusBadge } from "./status-pill";
 
 interface ClientCreatedSummaryProps {
@@ -36,7 +36,7 @@ export function ClientCreatedSummary({ result, onCreateAnother }: ClientCreatedS
       <dl className="grid gap-4 sm:grid-cols-2">
         <SummaryItem label="Conjunto">
           <span className="flex items-center gap-2">
-            <ClientLogo name={client.name} logoUrl={client.logoUrl} className="size-8" />
+            <TenantLogo name={client.name} logoUrl={client.logoUrl} className="size-8" />
             {client.name}
           </span>
         </SummaryItem>

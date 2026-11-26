@@ -1,12 +1,12 @@
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PageHeader } from "@/components/layout/admin/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
 import { AUDIT_ACTION_LABELS, ROLE_LABELS } from "../../content/client-labels";
 import type { ClientDetail as ClientDetailData } from "../../types/client.types";
-import { ClientLogo } from "../client-logo";
+import { TenantLogo } from "@/components/shared/tenant-logo";
 import {
   ClientStatusBadge,
   DeliveryStatusBadge,
@@ -48,7 +48,7 @@ export function ClientDetail({ client }: { client: ClientDetailData }) {
       <div className="grid gap-6 xl:grid-cols-3">
         <Panel title="Información general">
           <div className="flex items-center gap-4">
-            <ClientLogo name={client.name} logoUrl={client.logoUrl} className="size-16" />
+            <TenantLogo name={client.name} logoUrl={client.logoUrl} className="size-16" />
             <ClientStatusBadge status={client.status} />
           </div>
           <dl className="grid gap-3 text-sm">

@@ -42,3 +42,19 @@ export const requireTenantSession = cache(async (): Promise<TenantSession> => {
   );
   return { user, tenant };
 });
+
+const ADMINISTRATOR_ROLE = "ADMINISTRADOR";
+
+export function isTenantAdministrator(tenant: Pick<TenantWorkspace, "roles">): boolean {
+  return tenant.roles.includes(ADMINISTRATOR_ROLE);
+}
+
+/**
+ * DAL de la administración del conjunto: exige el rol ADMINISTRADOR y, si no
+ * lo tiene, envía al inicio de la zona. zewa-api vuelve a validarlo en cada llamada.
+ */
+export const requireTenantAdministrator = cache(async (): Promise<TenantSession> => {
+  const session = await requireTenantSession();
+  if (!isTenantAdministrator(session.tenant)) redirect(TENANT_SESSION.homePath);
+  return session;
+});

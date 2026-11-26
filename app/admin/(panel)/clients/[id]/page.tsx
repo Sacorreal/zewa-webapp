@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { DetailSkeleton } from "@/components/layout/admin/detail-skeleton";
+import { DetailSkeleton } from "@/components/layout/detail-skeleton";
 import { ClientDetail } from "@/domains/clients/components/detail/client-detail";
 import { getClient } from "@/domains/clients/services/clients.actions";
 

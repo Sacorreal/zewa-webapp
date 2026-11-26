@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/layout/admin/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { CreateClientForm } from "@/domains/clients/components/form/create-client-form";
 
 export const metadata: Metadata = { title: "Nuevo cliente" };

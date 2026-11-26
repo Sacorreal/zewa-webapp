@@ -1,0 +1,70 @@
+import { PageHeader } from "@/components/layout/page-header";
+import { StatusPill } from "@/components/shared/status-pill";
+import { OccupantsSection } from "@/domains/census/components/occupants-section";
+import {
+  PROPERTY_STATUS_LABELS,
+  formatCoefficient,
+  propertyLabel,
+} from "../content/property-labels";
+import type { PropertyDetail as PropertyDetailData } from "../types/property.types";
+import { DeletePropertyButton } from "./delete-property-button";
+import { OccupancySelect } from "./occupancy-select";
+import { PropertyFormDialog } from "./property-form-dialog";
+
+const LESSEES_LOCKED =
+  "Solo se registran arrendatarios cuando el inmueble está arrendado. Cambia la ocupación para agregarlos.";
+
+/** Ficha del inmueble: datos, ocupación y censo (propietarios y arrendatarios). */
+export function PropertyDetail({ property }: { property: PropertyDetailData }) {
+  const owners = property.occupants.filter(({ relation }) => relation === "OWNER");
+  const lessees = property.occupants.filter(({ relation }) => relation === "LESSEE");
+  const leased = property.occupancy === "LEASED";
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Inmueble"
+        title={propertyLabel(property)}
+        actions={
+          <>
+            <PropertyFormDialog property={property} />
+            <DeletePropertyButton property={property} />
+          </>
+        }
+      />
+
+      <section className="grid gap-5 rounded-card border border-line bg-white p-5 shadow-card sm:grid-cols-3 sm:p-6">
+        <Fact label="Coeficiente">
+          <span className="font-heading text-xl font-bold text-navy tabular-nums">
+            {formatCoefficient(property.coefficient)}
+          </span>
+        </Fact>
+        <Fact label="Estado del censo">
+          <StatusPill {...PROPERTY_STATUS_LABELS[property.status]} />
+        </Fact>
+        <Fact label="Ocupación">
+          <OccupancySelect property={property} />
+        </Fact>
+      </section>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <OccupantsSection propertyId={property.id} relation="OWNER" occupants={owners} />
+        <OccupantsSection
+          propertyId={property.id}
+          relation="LESSEE"
+          occupants={lessees}
+          lockedReason={leased ? undefined : LESSEES_LOCKED}
+        />
+      </div>
+    </>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">{label}</span>
+      {children}
+    </div>
+  );
+}

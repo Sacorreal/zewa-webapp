@@ -2,14 +2,14 @@
 import { ZewaSymbol } from "@/components/brand/zewa-symbol";
 import { cn } from "@/lib/utils";
 
-interface ClientLogoProps {
+interface TenantLogoProps {
   name: string;
   logoUrl: string | null;
   className?: string;
 }
 
 /** Logo del conjunto o, si no tiene, el símbolo institucional de ZEWA. */
-export function ClientLogo({ name, logoUrl, className }: ClientLogoProps) {
+export function TenantLogo({ name, logoUrl, className }: TenantLogoProps) {
   if (!logoUrl) {
     return <ZewaSymbol className={cn("size-10 shrink-0", className)} />;
   }

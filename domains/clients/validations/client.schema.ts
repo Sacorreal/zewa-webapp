@@ -1,12 +1,11 @@
 import { z } from "zod";
+import { paginationQueryShape } from "@/lib/api/paginated";
 import { emailField } from "@/lib/validation/credentials";
+import { logoFileField } from "@/lib/validation/logo";
 import { nitField } from "@/lib/validation/nit";
 import { CLIENT_SORTS, CLIENT_STATUSES } from "../types/client.types";
 
 export const CLIENT_NAME_MAX_LENGTH = 150;
-export const LOGO_MAX_BYTES = 5 * 1024 * 1024;
-export const LOGO_ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
-export const LOGO_ACCEPT_ATTRIBUTE = ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp";
 
 const nameSchema = z
   .string()
@@ -16,27 +15,17 @@ const nameSchema = z
 
 const taxIdSchema = nitField("El NIT es obligatorio.");
 
-/** Logo opcional: validación de cortesía; zewa-api revisa el contenido real del archivo. */
-const logoSchema = z
-  .instanceof(File)
-  .refine((file) => file.size <= LOGO_MAX_BYTES, "El logo no puede superar 5 MB.")
-  .refine(
-    (file) => (LOGO_ACCEPTED_TYPES as readonly string[]).includes(file.type),
-    "El logo debe ser una imagen PNG, JPG o WEBP.",
-  )
-  .optional();
-
 export const createClientSchema = z.object({
   name: nameSchema,
   taxId: taxIdSchema,
   administratorEmail: emailField,
-  logo: logoSchema,
+  logo: logoFileField,
 });
 
 export const updateClientSchema = z.object({
   name: nameSchema,
   taxId: taxIdSchema,
-  logo: logoSchema,
+  logo: logoFileField,
   removeLogo: z.boolean(),
 });
 
@@ -47,8 +36,7 @@ export type UpdateClientInput = z.infer<typeof updateClientSchema>;
 export const clientListQuerySchema = z.object({
   search: z.string().trim().max(CLIENT_NAME_MAX_LENGTH).optional().catch(undefined),
   status: z.enum(CLIENT_STATUSES).optional().catch(undefined),
-  page: z.coerce.number().int().min(1).catch(1),
-  pageSize: z.coerce.number().int().min(1).max(100).catch(10),
+  ...paginationQueryShape(10),
   sort: z.enum(CLIENT_SORTS).catch("createdAt:desc"),
 });
 

@@ -2,13 +2,14 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/layout/admin/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import {
   AdminDashboardCards,
   AdminDashboardCardsSkeleton,
 } from "@/domains/clients/components/admin-dashboard-cards";
-import { ClientsTable, ClientsTableSkeleton } from "@/domains/clients/components/clients-table";
+import { TableSkeleton } from "@/components/shared/table-card";
+import { ClientsTable } from "@/domains/clients/components/clients-table";
 import { listClients } from "@/domains/clients/services/clients.actions";
 
 export const metadata: Metadata = { title: "Resumen" };
@@ -39,7 +40,7 @@ export default function AdminDashboardPage() {
             Ver todos
           </Link>
         </div>
-        <Suspense fallback={<ClientsTableSkeleton rows={RECENT_CLIENTS} />}>
+        <Suspense fallback={<TableSkeleton rows={RECENT_CLIENTS} />}>
           <RecentClients />
         </Suspense>
       </section>

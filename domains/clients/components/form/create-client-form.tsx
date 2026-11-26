@@ -10,8 +10,8 @@ import { useCreateClient } from "../../hooks/use-client-mutations.hooks";
 import { type CreateClientInput, createClientSchema } from "../../validations/client.schema";
 import { ClientCreatedSummary } from "../client-created-summary";
 import { ClientIdentityFields } from "./client-identity-fields";
-import { FormActions, FormSection } from "./form-layout";
-import { LogoField } from "./logo-field";
+import { FormActions, FormSection } from "@/components/shared/form-layout";
+import { LogoField } from "@/components/shared/logo-field";
 
 const EMAIL_HINT = "Recibirá la invitación para activar su cuenta de administrador.";
 

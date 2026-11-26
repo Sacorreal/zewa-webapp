@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ZewaSymbol } from "@/components/brand/zewa-symbol";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
-import { LOGO_ACCEPT_ATTRIBUTE } from "../../validations/client.schema";
+import { LOGO_ACCEPT_ATTRIBUTE } from "@/lib/validation/logo";
 
 interface LogoFieldProps {
   file: File | undefined;

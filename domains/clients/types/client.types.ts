@@ -1,3 +1,5 @@
+import type { Paginated } from "@/lib/api/paginated";
+
 /** Contratos de zewa-api para el panel global (`/admin/clients`). */
 
 export const CLIENT_STATUSES = ["PENDING_ACTIVATION", "ACTIVE", "SUSPENDED"] as const;
@@ -16,12 +18,7 @@ export interface ClientSummary {
   createdAt: string;
 }
 
-export interface ClientList {
-  items: ClientSummary[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
+export type ClientList = Paginated<ClientSummary>;
 
 export interface ClientStats {
   total: number;

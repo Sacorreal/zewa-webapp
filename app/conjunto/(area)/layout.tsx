@@ -1,21 +1,45 @@
 import { Suspense } from "react";
-import { TenantHeader, TenantHeaderSkeleton } from "@/domains/tenant-auth/components/tenant-header";
+import { AppShell } from "@/components/layout/app-shell/app-shell";
+import {
+  TenantUserMenu,
+  TenantUserMenuSkeleton,
+} from "@/domains/tenant-auth/components/tenant-user-menu";
+import { LawBadge } from "@/domains/tenant-dashboard/components/law-badge";
+import { TenantNavigation } from "@/domains/tenant-dashboard/components/tenant-navigation";
+import { TenantSessionNavigation } from "@/domains/tenant-dashboard/components/tenant-session-navigation";
+import {
+  TenantSidebarCard,
+  TenantSidebarCardSkeleton,
+} from "@/domains/tenant-dashboard/components/tenant-sidebar-card";
 
 /**
  * Marco de la zona del conjunto (requiere sesión de alcance `tenant`). La
- * sesión se lee dentro de `<Suspense>` (Cache Components).
+ * sesión se lee dentro de `<Suspense>` (Cache Components): el marco se
+ * prerenderiza y cada página verifica la sesión en su propia carga.
  */
 export default function TenantWorkspaceLayout({ children }: LayoutProps<"/conjunto">) {
   return (
-    <div className="flex min-h-svh flex-1 flex-col bg-subtle">
-      <header className="sticky top-0 z-20 flex h-16 items-center border-b border-line bg-white/90 px-4 backdrop-blur sm:px-6">
-        <Suspense fallback={<TenantHeaderSkeleton />}>
-          <TenantHeader />
+    <AppShell
+      brandBadge={<LawBadge />}
+      sidebarHeader={
+        <Suspense fallback={<TenantSidebarCardSkeleton />}>
+          <TenantSidebarCard />
         </Suspense>
-      </header>
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        {children}
-      </main>
-    </div>
+      }
+      navigation={
+        <Suspense fallback={<TenantNavigation administrator={false} />}>
+          <TenantSessionNavigation />
+        </Suspense>
+      }
+      footerLabel="Administración del conjunto"
+      storageKey="zewa:tenant-sidebar-collapsed"
+      userMenu={
+        <Suspense fallback={<TenantUserMenuSkeleton />}>
+          <TenantUserMenu />
+        </Suspense>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }

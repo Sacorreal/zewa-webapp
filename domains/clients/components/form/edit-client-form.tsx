@@ -8,8 +8,8 @@ import { useUpdateClient } from "../../hooks/use-client-mutations.hooks";
 import type { ClientSummary } from "../../types/client.types";
 import { type UpdateClientInput, updateClientSchema } from "../../validations/client.schema";
 import { ClientIdentityFields } from "./client-identity-fields";
-import { FormActions, FormSection } from "./form-layout";
-import { LogoField } from "./logo-field";
+import { FormActions, FormSection } from "@/components/shared/form-layout";
+import { LogoField } from "@/components/shared/logo-field";
 
 export function EditClientForm({ client }: { client: ClientSummary }) {
   const updateClient = useUpdateClient(client.id);

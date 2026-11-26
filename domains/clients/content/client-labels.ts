@@ -1,3 +1,4 @@
+import type { Labeled } from "@/components/shared/status-pill";
 import type {
   ClientMembership,
   ClientStatus,
@@ -5,12 +6,6 @@ import type {
   InvitationState,
 } from "../types/client.types";
 
-type Tone = "success" | "warning" | "danger" | "neutral";
-
-interface Labeled {
-  label: string;
-  tone: Tone;
-}
 
 export const CLIENT_STATUS_LABELS: Record<ClientStatus, Labeled> = {
   ACTIVE: { label: "Activo", tone: "success" },
@@ -48,11 +43,4 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CLIENT_REACTIVATED: "Cliente reactivado",
   INVITATION_RESENT: "Invitación reenviada",
   INVITATION_ACCEPTED: "Invitación aceptada",
-};
-
-export const TONE_CLASSES: Record<Tone, string> = {
-  success: "bg-sage text-petrol",
-  warning: "bg-warning-soft text-warning-ink",
-  danger: "bg-destructive/10 text-destructive",
-  neutral: "bg-subtle text-ink-soft",
 };
