@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
+import { serverEnv } from "@/lib/env/server-env";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/seo/site-metadata";
 import { cn } from "@/lib/utils";
+
+const SHARE_TITLE = `${SITE_NAME} | ${SITE_TAGLINE}`;
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -12,6 +16,8 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(serverEnv.SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: "ZEWA | Gestión integral de propiedad horizontal",
     template: "%s | ZEWA",
@@ -19,11 +25,16 @@ export const metadata: Metadata = {
   description:
     "ZEWA conecta la gestión administrativa, financiera, jurídica, contractual y documental de tu copropiedad en una sola plataforma. La gestión de tu copropiedad, bajo control.",
   openGraph: {
-    title: "ZEWA | La gestión de tu copropiedad, bajo control",
-    description:
-      "Plataforma SaaS de gestión y control integral de propiedad horizontal en Colombia.",
+    title: SHARE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: SITE_NAME,
     locale: "es_CO",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SHARE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
