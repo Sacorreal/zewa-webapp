@@ -1,6 +1,6 @@
 "use client";
 
-import { FileWarning, House, Settings } from "lucide-react";
+import { FileWarning, House, Landmark, Settings } from "lucide-react";
 import { type NavSection, SidebarNav } from "@/components/layout/app-shell/sidebar-nav";
 import { TENANT_ROUTES } from "../content/tenant-routes";
 
@@ -13,6 +13,10 @@ const HOME: NavSection = {
  * (datos que cambian poco), no opciones del menú principal.
  */
 const ADMINISTRATION: readonly NavSection[] = [
+  {
+    title: "Asambleas",
+    items: [{ href: TENANT_ROUTES.assemblies, label: "Asambleas generales", icon: Landmark }],
+  },
   {
     title: "Procesos sancionatorios",
     items: [

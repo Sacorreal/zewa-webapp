@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { ApiError } from "@/lib/api/api-error";
-import { parseDocumentUpload } from "@/lib/actions/parse-document-upload";
+import { parseDocumentEdit, parseDocumentUpload } from "@/lib/actions/parse-document-upload";
 import { optionalFile, parseInput } from "@/lib/actions/parse-input";
 import { zewaApi } from "@/lib/api/zewa-api.server";
 import { appendNamedDocuments, readNamedDocuments } from "@/lib/forms/named-documents";
@@ -17,7 +17,7 @@ import type {
   ClientSummary,
   InvitationDelivery,
 } from "../types/client.types";
-import type { TenantDocument } from "@/domains/tenant-documents/types/tenant-document.types";
+import type { ContextDocument } from "@/domains/tenant-documents/types/tenant-document.types";
 import { documentIdSchema } from "@/domains/tenant-documents/validations/tenant-document.schema";
 import {
   changeStatusSchema,
@@ -128,14 +128,34 @@ export async function updateClient(
 export async function addClientDocument(
   id: string,
   formData: FormData,
-): Promise<ActionResult<TenantDocument>> {
+): Promise<ActionResult<ContextDocument>> {
   return runAction(async () => {
     assertClientId(id);
     const body = parseDocumentUpload(formData);
 
     const document = await withAdminSession((config) =>
       zewaApi
-        .post<TenantDocument>(`${CLIENTS_PATH}/${id}/documents`, body, config)
+        .post<ContextDocument>(`${CLIENTS_PATH}/${id}/documents`, body, config)
+        .then(({ data }) => data),
+    );
+    refreshAdminViews();
+    return document;
+  });
+}
+
+export async function updateClientDocument(
+  id: string,
+  documentId: string,
+  formData: FormData,
+): Promise<ActionResult<ContextDocument>> {
+  return runAction(async () => {
+    assertClientId(id);
+    parseInput(documentIdSchema, documentId);
+    const body = parseDocumentEdit(formData);
+
+    const document = await withAdminSession((config) =>
+      zewaApi
+        .patch<ContextDocument>(`${CLIENTS_PATH}/${id}/documents/${documentId}`, body, config)
         .then(({ data }) => data),
     );
     refreshAdminViews();

@@ -1,80 +1,55 @@
 "use client";
 
-import { ExternalLink, FileText, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog";
-import { Button } from "@/components/ui/button";
-import { formatDateTime, formatFileSize } from "@/lib/format";
 import { CONTEXT_DOCUMENTS_PURPOSE } from "../content/tenant-documents.content";
 import { useRemoveDocument } from "../hooks/use-tenant-document-mutations.hooks";
-import type {
-  AddDocumentAction,
-  RemoveDocumentAction,
-  TenantDocument,
-} from "../types/tenant-document.types";
+import type { ContextDocument, DocumentActions } from "../types/tenant-document.types";
 import { AddDocumentDialog } from "./add-document-dialog";
+import { ContextDocumentList } from "./context-document-list";
+import { EditDocumentDialog } from "./edit-document-dialog";
 
 interface TenantDocumentsManagerProps {
-  documents: TenantDocument[];
-  addAction: AddDocumentAction;
-  removeAction: RemoveDocumentAction;
+  documents: ContextDocument[];
+  actions: DocumentActions;
+  /** Para qué usa el agente de IA estos documentos (varía según la capa). */
+  purpose?: string;
 }
 
 /**
- * Documentos de contexto del agente de IA: ver, agregar y eliminar. Lo usan
- * el panel global y el administrador del conjunto con sus propias acciones.
+ * CRUD de documentos de contexto del agente de IA. Lo usan el contexto global
+ * de ZEWA, el panel global (por cliente) y el administrador del conjunto, cada
+ * uno con sus propias Server Actions.
  */
 export function TenantDocumentsManager({
   documents,
-  addAction,
-  removeAction,
+  actions,
+  purpose = CONTEXT_DOCUMENTS_PURPOSE,
 }: TenantDocumentsManagerProps) {
-  const [toRemove, setToRemove] = useState<TenantDocument | null>(null);
-  const remove = useRemoveDocument(removeAction);
+  const [toEdit, setToEdit] = useState<ContextDocument | null>(null);
+  const [toRemove, setToRemove] = useState<ContextDocument | null>(null);
+  const remove = useRemoveDocument(actions.remove);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <p className="text-sm text-ink-soft">
-          {documents.length === 0
-            ? `Aún no hay documentos. ${CONTEXT_DOCUMENTS_PURPOSE}`
-            : CONTEXT_DOCUMENTS_PURPOSE}
+          {documents.length === 0 ? `Aún no hay documentos. ${purpose}` : purpose}
         </p>
-        <AddDocumentDialog action={addAction} />
+        <AddDocumentDialog action={actions.add} description={purpose} />
       </div>
 
       {documents.length > 0 && (
-        <ul className="flex flex-col divide-y divide-line">
-          {documents.map((document) => (
-            <li key={document.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-              <FileText className="size-6 shrink-0 text-petrol" aria-hidden="true" />
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <a
-                  href={document.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-w-0 items-center gap-1.5 text-sm font-medium text-navy underline-offset-4 hover:underline"
-                >
-                  <span className="truncate">{document.name}</span>
-                  <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="sr-only">(se abre en una pestaña nueva)</span>
-                </a>
-                <span className="truncate text-xs text-ink-soft">
-                  {document.fileName} · {formatFileSize(document.sizeBytes)} ·{" "}
-                  {formatDateTime(document.uploadedAt)}
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={`Eliminar ${document.name}`}
-                onClick={() => setToRemove(document)}
-              >
-                <Trash2 aria-hidden="true" />
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <ContextDocumentList documents={documents} onEdit={setToEdit} onRemove={setToRemove} />
+      )}
+
+      {toEdit && (
+        <EditDocumentDialog
+          key={toEdit.id}
+          document={toEdit}
+          action={actions.update}
+          onClose={() => setToEdit(null)}
+        />
       )}
 
       <ConfirmationDialog

@@ -23,6 +23,9 @@ const documentFile = z
 /** Un documento con el nombre que le da quien lo carga. */
 export const namedDocumentSchema = z.object({ name: documentName, file: documentFile });
 
+/** Edición: el nombre se conserva o cambia; el archivo, si llega, reemplaza al actual. */
+export const documentEditSchema = z.object({ name: documentName, file: documentFile.optional() });
+
 /** Lista opcional de documentos de una misma carga. */
 export const namedDocumentsField = z
   .array(namedDocumentSchema)
@@ -37,3 +40,4 @@ export const namedDocumentsField = z
   );
 
 export type NamedDocumentInput = z.infer<typeof namedDocumentSchema>;
+export type DocumentEditInput = z.infer<typeof documentEditSchema>;

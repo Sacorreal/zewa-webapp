@@ -44,5 +44,6 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   INVITATION_RESENT: "Invitación reenviada",
   INVITATION_ACCEPTED: "Invitación aceptada",
   TENANT_DOCUMENT_ADDED: "Documento agregado",
+  TENANT_DOCUMENT_UPDATED: "Documento actualizado",
   TENANT_DOCUMENT_REMOVED: "Documento eliminado",
 };

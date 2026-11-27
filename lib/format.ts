@@ -18,6 +18,18 @@ export function formatDate(value: string | null | undefined): string {
   return value ? dateFormatter.format(new Date(value)) : "—";
 }
 
+const calendarDateFormatter = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "UTC" });
+
+/** Fecha de calendario sin hora (`2026-03-15` → «15 de marzo de 2026»), sin corrimiento por zona horaria. */
+export function formatCalendarDate(value: string | null | undefined): string {
+  return value ? calendarDateFormatter.format(new Date(`${value}T00:00:00Z`)) : "—";
+}
+
+/** Hoy en Colombia, como `AAAA-MM-DD` (valor por defecto de un `<input type="date">`). */
+export function todayInColombia(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+}
+
 const LOCALE = "es-CO";
 /** Números romanos de I a XXXIX (etapas, torres): se conservan en mayúscula. */
 const ROMAN_NUMERAL = /^x{0,3}(ix|iv|v?i{0,3})$/;

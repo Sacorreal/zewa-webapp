@@ -7,10 +7,11 @@ import { unwrapAction } from "@/lib/actions/unwrap-action";
 import { toFormData } from "@/lib/forms/form-data";
 import type {
   AddDocumentAction,
+  ContextDocument,
   RemoveDocumentAction,
-  TenantDocument,
+  UpdateDocumentAction,
 } from "../types/tenant-document.types";
-import type { AddDocumentInput } from "../validations/tenant-document.schema";
+import type { AddDocumentInput, EditDocumentInput } from "../validations/tenant-document.schema";
 
 export function useAddDocument(action: AddDocumentAction) {
   return useMutation({
@@ -20,9 +21,18 @@ export function useAddDocument(action: AddDocumentAction) {
   });
 }
 
+export function useUpdateDocument(action: UpdateDocumentAction, documentId: string) {
+  return useMutation({
+    mutationFn: (input: EditDocumentInput) =>
+      unwrapAction(action(documentId, toFormData(input))),
+    onSuccess: ({ name }) => toast.success(`Documento «${name}» actualizado.`),
+    onError: notifyError,
+  });
+}
+
 export function useRemoveDocument(action: RemoveDocumentAction) {
   return useMutation({
-    mutationFn: (document: TenantDocument) => unwrapAction(action(document.id)),
+    mutationFn: (document: ContextDocument) => unwrapAction(action(document.id)),
     onSuccess: (_, { name }) => toast.success(`Documento «${name}» eliminado.`),
     onError: notifyError,
   });
