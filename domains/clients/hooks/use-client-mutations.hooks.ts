@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { notifyError } from "@/lib/actions/notify";
 import { unwrapAction } from "@/lib/actions/unwrap-action";
 import { toFormData } from "@/lib/forms/form-data";
+import { appendUnitLocationScheme } from "@/lib/forms/unit-location-scheme";
 import { appendNamedDocuments } from "@/lib/forms/named-documents";
 import {
   changeClientStatus,
@@ -23,8 +24,10 @@ export function notifyInvitationDelivery(status: DeliveryStatus, email: string):
 
 export function useCreateClient() {
   return useMutation({
-    mutationFn: ({ documents, ...fields }: CreateClientInput) =>
-      unwrapAction(createClient(appendNamedDocuments(toFormData(fields), documents))),
+    mutationFn: ({ documents, location, ...fields }: CreateClientInput) =>
+      unwrapAction(
+        createClient(appendUnitLocationScheme(appendNamedDocuments(toFormData(fields), documents), location)),
+      ),
     onSuccess: ({ client, invitation }) => {
       toast.success(`Cliente ${client.name} creado.`);
       notifyInvitationDelivery(invitation.deliveryStatus, invitation.email);
@@ -37,9 +40,12 @@ export function useUpdateClient(clientId: string) {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: ({ logo, removeLogo, ...fields }: UpdateClientInput) =>
+    mutationFn: ({ logo, removeLogo, location, ...fields }: UpdateClientInput) =>
       unwrapAction(
-        updateClient(clientId, toFormData({ ...fields, logo, removeLogo: String(removeLogo) })),
+        updateClient(
+          clientId,
+          appendUnitLocationScheme(toFormData({ ...fields, logo, removeLogo: String(removeLogo) }), location),
+        ),
       ),
     onSuccess: (client) => {
       toast.success(`Cambios de ${client.name} guardados.`);

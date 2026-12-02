@@ -15,7 +15,7 @@ const DOCUMENT_NUMBER_PATTERN = /^[A-Z0-9-]{3,30}$/;
 const nameField = (max: number, required: string, tooLong: string) =>
   z.string().trim().min(1, required).max(max, tooLong);
 
-const profileShape = {
+export const memberProfileShape = {
   firstName: nameField(
     MEMBER_PROFILE_LIMITS.firstName,
     "Los nombres son obligatorios.",
@@ -38,19 +38,19 @@ const profileShape = {
   phone: optionalPhoneField,
 };
 
-const requireDocumentType = <T extends { documentType: string; documentNumber: string }>(
+export const requireDocumentType = <T extends { documentType: string; documentNumber: string }>(
   profile: T,
 ) => profile.documentNumber === "" || profile.documentType !== "";
 
-const DOCUMENT_TYPE_REQUIRED = { message: "Indica el tipo de documento.", path: ["documentType"] };
+export const DOCUMENT_TYPE_REQUIRED = { message: "Indica el tipo de documento.", path: ["documentType"] };
 
 /** Datos personales que el conjunto registra de cada persona del censo. */
 export const memberProfileSchema = z
-  .object(profileShape)
+  .object(memberProfileShape)
   .refine(requireDocumentType, DOCUMENT_TYPE_REQUIRED);
 
 export const registerOccupantSchema = z
-  .object({ ...profileShape, email: emailField, relation: z.enum(PROPERTY_RELATIONS) })
+  .object({ ...memberProfileShape, email: emailField, relation: z.enum(PROPERTY_RELATIONS) })
   .refine(requireDocumentType, DOCUMENT_TYPE_REQUIRED);
 
 export type MemberProfileFormValues = z.input<typeof memberProfileSchema>;

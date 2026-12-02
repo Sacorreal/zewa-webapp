@@ -18,9 +18,10 @@ export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 /** Inmueble del conjunto (`GET /tenant/properties`). El estado lo deriva zewa-api. */
 export interface Property {
   id: string;
-  tower: string;
+  section: string | null;
   unit: string;
-  coefficient: number;
+  /** `null` mientras el administrador no lo registra. */
+  coefficient: number | null;
   occupancy: PropertyOccupancy | null;
   status: PropertyStatus;
   owners: number;
@@ -29,7 +30,7 @@ export interface Property {
 
 export interface PropertyReference {
   id: string;
-  tower: string;
+  section: string | null;
   unit: string;
 }
 

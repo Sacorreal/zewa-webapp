@@ -23,6 +23,7 @@ import {
   type CsvColumnHelp,
   type CsvImportResult,
   csvFileSchema,
+  describeImport,
 } from "@/lib/forms/csv-import";
 
 interface CsvImportDialogProps {
@@ -55,8 +56,7 @@ export function CsvImportDialog({
   const [fileError, setFileError] = useState<string>();
   const upload = useMutation({
     mutationFn: (csv: File) => unwrapAction(action(toFormData({ file: csv }))),
-    onSuccess: ({ created, updated }) =>
-      toast.success(`Carga completada: ${created} ${itemsLabel} nuevos y ${updated} actualizados.`),
+    onSuccess: (result) => toast.success(`Carga completada: ${describeImport(result, itemsLabel)}.`),
   });
   const rowErrors = upload.error instanceof ActionError ? upload.error.details.slice(1) : [];
 
@@ -209,10 +209,7 @@ function ImportSummary({ result, itemsLabel }: { result: CsvImportResult; itemsL
   return (
     <div className="flex items-start gap-3 rounded-lg bg-sage p-4 text-sm text-petrol">
       <CircleCheck className="size-5 shrink-0" aria-hidden="true" />
-      <p>
-        Se cargaron <strong>{result.created}</strong> {itemsLabel} nuevos y se actualizaron{" "}
-        <strong>{result.updated}</strong>. Quedan en estado pendiente hasta su confirmación.
-      </p>
+      <p>Carga completada: {describeImport(result, itemsLabel)}.</p>
     </div>
   );
 }

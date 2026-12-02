@@ -7,11 +7,13 @@ export type AssemblyType = (typeof ASSEMBLY_TYPES)[number];
 export const ASSEMBLY_STATUSES = ["DRAFT", "IN_PROGRESS", "CLOSED"] as const;
 export type AssemblyStatus = (typeof ASSEMBLY_STATUSES)[number];
 
-/** Tipos que carga el administrador; `PROXIES_MERGED` lo genera zewa-api al cerrar. */
+/**
+ * Tipos que carga el administrador; `PROXIES_MERGED` lo genera zewa-api al cerrar.
+ * Los poderes no son documentos: se registran por inmueble (`AssemblyProxy`).
+ */
 export const UPLOADABLE_DOCUMENT_TYPES = [
   "CONVOCATION",
   "ATTENDANCE",
-  "PROXY",
   "MINUTES",
   "AUDIT_REPORT",
   "RECORDING",
@@ -33,10 +35,9 @@ export interface Assembly {
   closedAt: string | null;
 }
 
-export interface AssemblyDocument {
+/** Datos comunes de un archivo del expediente (documento o poder). */
+export interface UploadedFile {
   id: string;
-  type: AssemblyDocumentType;
-  name: string;
   fileName: string;
   contentType: string;
   sizeBytes: number;
@@ -46,13 +47,28 @@ export interface AssemblyDocument {
   url: string | null;
 }
 
+export interface AssemblyDocument extends UploadedFile {
+  type: AssemblyDocumentType;
+  name: string;
+}
+
+/** Poder con el que se representó un inmueble; de solo lectura una vez verificado. */
+export interface AssemblyProxy extends UploadedFile {
+  propertyId: string;
+  section: string | null;
+  unit: string;
+}
+
 export interface AssemblyDetail extends Assembly {
   documents: AssemblyDocument[];
+  /** Ordenados por agrupación y unidad. */
+  proxies: AssemblyProxy[];
   missingRequired: string[];
 }
 
-export interface DocumentUploadTarget {
-  documentId: string;
+export interface UploadTarget {
+  /** Id del documento o del poder reservado. */
+  id: string;
   uploadUrl: string;
   contentType: string;
 }

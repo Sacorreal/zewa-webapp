@@ -9,6 +9,8 @@ import { CensusToolbar } from "@/domains/census/components/census-toolbar";
 import { listCensus } from "@/domains/census/services/census.actions";
 import { censusListQuerySchema } from "@/domains/census/validations/occupant.schema";
 import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
+import { VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
+import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
 import { firstValues, pageHref, type SearchParams } from "@/lib/routing/search-params";
 
 export const metadata: Metadata = { title: "Censo" };
@@ -19,7 +21,11 @@ export default function CensusPage({ searchParams }: PageProps<"/conjunto/perfil
       <SectionHeader
         title="Censo"
         description="Propietarios y arrendatarios de cada inmueble. Quedan pendientes hasta que confirmen sus datos."
-        actions={<CensusToolbar />}
+        actions={
+          <Suspense>
+            <CensusToolbarLoader />
+          </Suspense>
+        }
       />
       <Suspense>
         <CensusFilters />
@@ -31,13 +37,21 @@ export default function CensusPage({ searchParams }: PageProps<"/conjunto/perfil
   );
 }
 
+async function CensusToolbarLoader() {
+  const { tenant } = await requireTenantCapability(...VIEW_OR_MANAGE.census);
+  return <CensusToolbar scheme={tenant.locationScheme} />;
+}
+
 async function CensusResults({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
-  const result = await listCensus(censusListQuerySchema.parse(firstValues(params)));
+  const [result, { tenant }] = await Promise.all([
+    listCensus(censusListQuerySchema.parse(firstValues(params))),
+    requireTenantCapability(...VIEW_OR_MANAGE.census),
+  ]);
 
   return (
     <div className="flex flex-col gap-4">
-      <CensusTable occupants={result.items} />
+      <CensusTable occupants={result.items} scheme={tenant.locationScheme} />
       <Pagination
         page={result.page}
         pageSize={result.pageSize}

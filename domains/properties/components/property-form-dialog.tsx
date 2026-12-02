@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FormAlert } from "@/components/shared/form-alert";
@@ -17,34 +17,36 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { useSaveProperty } from "../hooks/use-property-mutations.hooks";
+import { useUpdateCoefficient } from "../hooks/use-property-mutations.hooks";
 import type { Property } from "../types/property.types";
 import {
-  PROPERTY_CODE_MAX_LENGTH,
-  type PropertyFormValues,
-  type PropertyInput,
-  propertySchema,
+  type CoefficientFormValues,
+  type CoefficientInput,
+  coefficientSchema,
 } from "../validations/property.schema";
 
-const COEFFICIENT_HINT = "Porcentaje de copropiedad. Ej.: 0,8532";
-const FORM_ID = "property-form";
+const COEFFICIENT_HINT = "Opcional. Porcentaje de copropiedad, p. ej. 0,8532. Déjalo vacío si aún no lo tienes.";
+const FORM_ID = "property-coefficient-form";
 
-const emptyValues: PropertyFormValues = { tower: "", unit: "", coefficient: "" };
+const formValues = (coefficient: number | null): CoefficientFormValues => ({
+  coefficient: coefficient === null ? "" : String(coefficient),
+});
 
-/** Alta o edición de un inmueble (torre, apartamento y coeficiente). */
-export function PropertyFormDialog({ property }: { property?: Property }) {
+/**
+ * Registro o corrección del coeficiente del inmueble. La ubicación es de la
+ * estructura del conjunto y no se edita aquí; `label` ya viene nombrada.
+ */
+export function PropertyFormDialog({ property, label }: { property: Property; label: string }) {
   const [open, setOpen] = useState(false);
-  const save = useSaveProperty(property);
+  const save = useUpdateCoefficient(property);
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isDirty },
-  } = useForm<PropertyFormValues, unknown, PropertyInput>({
-    resolver: zodResolver(propertySchema),
-    defaultValues: property
-      ? { tower: property.tower, unit: property.unit, coefficient: String(property.coefficient) }
-      : emptyValues,
+  } = useForm<CoefficientFormValues, unknown, CoefficientInput>({
+    resolver: zodResolver(coefficientSchema),
+    defaultValues: formValues(property.coefficient),
   });
 
   function changeOpen(next: boolean) {
@@ -56,64 +58,32 @@ export function PropertyFormDialog({ property }: { property?: Property }) {
     }
   }
 
-  function submit(values: PropertyInput) {
+  function submit(values: CoefficientInput) {
     save.mutate(values, {
       onSuccess: (saved) => {
         setOpen(false);
         save.reset();
-        reset(
-          property
-            ? { tower: saved.tower, unit: saved.unit, coefficient: String(saved.coefficient) }
-            : emptyValues,
-        );
+        reset(formValues(saved.coefficient));
       },
     });
   }
 
   return (
     <>
-      {property ? (
-        <Button variant="outline" onClick={() => setOpen(true)}>
-          <Pencil data-icon="inline-start" aria-hidden="true" />
-          Editar
-        </Button>
-      ) : (
-        <Button onClick={() => setOpen(true)}>
-          <Plus data-icon="inline-start" aria-hidden="true" />
-          Nuevo inmueble
-        </Button>
-      )}
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        <Pencil data-icon="inline-start" aria-hidden="true" />
+        {property.coefficient === null ? "Registrar coeficiente" : "Editar coeficiente"}
+      </Button>
       <Dialog open={open} onOpenChange={changeOpen}>
         <DialogContent showCloseButton={!save.isPending}>
           <DialogHeader>
-            <DialogTitle>{property ? "Editar inmueble" : "Nuevo inmueble"}</DialogTitle>
+            <DialogTitle>Coeficiente de {label}</DialogTitle>
             <DialogDescription>
-              Torre y apartamento identifican el inmueble dentro del conjunto.
+              La ubicación del inmueble viene de la estructura del conjunto que registra ZEWA.
             </DialogDescription>
           </DialogHeader>
-          <form
-            id={FORM_ID}
-            noValidate
-            onSubmit={handleSubmit(submit)}
-            className="flex flex-col gap-4"
-          >
+          <form id={FORM_ID} noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
             <FormAlert message={save.error?.message} />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="tower" label="Torre" error={errors.tower?.message}>
-                <Input
-                  {...fieldA11y("tower", errors.tower?.message)}
-                  maxLength={PROPERTY_CODE_MAX_LENGTH}
-                  {...register("tower")}
-                />
-              </FormField>
-              <FormField id="unit" label="Apartamento" error={errors.unit?.message}>
-                <Input
-                  {...fieldA11y("unit", errors.unit?.message)}
-                  maxLength={PROPERTY_CODE_MAX_LENGTH}
-                  {...register("unit")}
-                />
-              </FormField>
-            </div>
             <FormField
               id="coefficient"
               label="Coeficiente (%)"

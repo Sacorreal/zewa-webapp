@@ -1,13 +1,16 @@
-import { LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeftRight, LogOut } from "lucide-react";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireTenantSession } from "@/lib/auth/tenant-session.server";
 import { roleLabel } from "../content/roles";
-import { logout } from "../services/tenant-auth.actions";
+import { TENANT_SELECTION_PATH } from "@/lib/auth/session-tokens";
+import { listSelectableTenants, logout } from "../services/tenant-auth.actions";
 
-/** Usuario, sus roles en el conjunto y cierre de sesión. Lee la sesión: debe ir dentro de `<Suspense>`. */
+/** Usuario, sus roles en el conjunto, cambio de conjunto (si tiene varios) y cierre de sesión. Lee la sesión: debe ir dentro de `<Suspense>`. */
 export async function TenantUserMenu() {
-  const { user, tenant } = await requireTenantSession();
+  const [{ user, tenant }, selectable] = await Promise.all([requireTenantSession(), listSelectableTenants()]);
+  const canSwitch = selectable.some(({ id }) => id !== tenant.id);
 
   return (
     <div className="flex items-center gap-3">
@@ -17,6 +20,12 @@ export async function TenantUserMenu() {
           {tenant.roles.map(roleLabel).join(" · ")}
         </span>
       </div>
+      {canSwitch && (
+        <Link href={TENANT_SELECTION_PATH} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <ArrowLeftRight data-icon="inline-start" aria-hidden="true" />
+          Cambiar de conjunto
+        </Link>
+      )}
       <form action={logout}>
         <Button type="submit" variant="outline" size="sm">
           <LogOut data-icon="inline-start" aria-hidden="true" />

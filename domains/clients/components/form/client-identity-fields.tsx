@@ -3,11 +3,13 @@
 import type { FieldErrors, Path, UseFormRegister } from "react-hook-form";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Input } from "@/components/ui/input";
+import { TENANT_CODE_MAX_LENGTH } from "@/lib/validation/tenant-code";
 import { CLIENT_NAME_MAX_LENGTH } from "../../validations/client.schema";
 
 interface IdentityValues {
   name: string;
   taxId: string;
+  code: string;
 }
 
 interface ClientIdentityFieldsProps<T extends IdentityValues> {
@@ -16,8 +18,10 @@ interface ClientIdentityFieldsProps<T extends IdentityValues> {
 }
 
 const TAX_ID_HINT = "Con o sin dígito de verificación. Ej.: 900.123.456-8";
+const CODE_HINT =
+  "De 2 a 10 letras o números. Encabeza el código de los procesos sancionatorios (NDP-PSC-…).";
 
-/** Nombre y NIT del conjunto: comunes a la creación y la edición. */
+/** Nombre, NIT y sigla del conjunto: comunes a la creación y la edición. */
 export function ClientIdentityFields<T extends IdentityValues>({
   register,
   errors,
@@ -37,6 +41,15 @@ export function ClientIdentityFields<T extends IdentityValues>({
           {...fieldA11y("taxId", errors.taxId?.message, TAX_ID_HINT)}
           inputMode="numeric"
           {...register("taxId" as Path<T>)}
+        />
+      </FormField>
+      <FormField id="code" label="Sigla (NDP)" error={errors.code?.message} hint={CODE_HINT}>
+        <Input
+          {...fieldA11y("code", errors.code?.message, CODE_HINT)}
+          maxLength={TENANT_CODE_MAX_LENGTH}
+          autoCapitalize="characters"
+          className="uppercase"
+          {...register("code" as Path<T>)}
         />
       </FormField>
     </>

@@ -4,7 +4,7 @@ import { UserMinus } from "lucide-react";
 import { useState } from "react";
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog";
 import { Button } from "@/components/ui/button";
-import { propertyLabel, RELATION_LABELS } from "@/domains/properties/content/property-labels";
+import { RELATION_LABELS } from "@/domains/properties/content/property-labels";
 import type { Occupant } from "@/domains/properties/types/property.types";
 import { occupantName } from "../content/census-labels";
 import { useRemoveOccupant } from "../hooks/use-occupant-mutations.hooks";
@@ -28,7 +28,7 @@ export function RemoveOccupantButton({ occupant }: { occupant: Occupant }) {
         open={open}
         onOpenChange={setOpen}
         title={`Retirar ${relation}`}
-        description={`${occupantName(occupant)} dejará de figurar como ${relation} de ${propertyLabel(occupant.property)}.`}
+        description={`${occupantName(occupant)} dejará de figurar como ${relation} de este inmueble.`}
         confirmLabel="Retirar"
         tone="destructive"
         pending={remove.isPending}

@@ -4,17 +4,16 @@ import type { AxiosRequestConfig } from "axios";
 import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { parseInput } from "@/lib/actions/parse-input";
 import { zewaApi } from "@/lib/api/zewa-api.server";
-import { orNotFound, refreshTenantViews, tenantAdminCall } from "@/lib/auth/tenant-admin.server";
-import type {
-  AssemblyDetail,
-  AssemblyList,
-  DocumentUploadTarget,
-} from "../types/assembly.types";
+import { orNotFound } from "@/lib/api/or-not-found";
+import { refreshTenantViews, tenantCall } from "@/lib/auth/tenant-call.server";
+import type { z } from "zod";
+import type { AssemblyDetail, AssemblyList, UploadTarget } from "../types/assembly.types";
 import {
   type AssemblyListQuery,
   assemblyIdSchema,
   assemblySchema,
   documentUploadRequestSchema,
+  proxyUploadRequestSchema,
 } from "../validations/assembly.schema";
 
 /**
@@ -24,16 +23,20 @@ import {
 
 const ASSEMBLIES_PATH = "/tenant/assemblies";
 
+/** Colecciones de archivos del expediente que suben directo al storage. */
+type UploadCollection = "documents" | "proxies";
+
 const assemblyPath = (id: string) => `${ASSEMBLIES_PATH}/${parseInput(assemblyIdSchema, id)}`;
-const documentPath = (id: string, documentId: string) =>
-  `${assemblyPath(id)}/documents/${parseInput(assemblyIdSchema, documentId)}`;
+const uploadsPath = (id: string, collection: UploadCollection) => `${assemblyPath(id)}/${collection}`;
+const uploadPath = (id: string, collection: UploadCollection, uploadId: string) =>
+  `${uploadsPath(id, collection)}/${parseInput(assemblyIdSchema, uploadId)}`;
 
 /** POST/PATCH que devuelve el expediente actualizado y refresca las vistas. */
 function mutateAssembly(
   send: (config: AxiosRequestConfig) => Promise<{ data: AssemblyDetail }>,
 ): Promise<ActionResult<AssemblyDetail>> {
   return runAction(async () => {
-    const { data } = await tenantAdminCall(send);
+    const { data } = await tenantCall(send);
     refreshTenantViews();
     return data;
   });
@@ -42,7 +45,7 @@ function mutateAssembly(
 // ── Lecturas (Server Components) ──
 
 export async function listAssemblies(query: AssemblyListQuery): Promise<AssemblyList> {
-  return tenantAdminCall((config) =>
+  return tenantCall((config) =>
     zewaApi.get<AssemblyList>(ASSEMBLIES_PATH, { ...config, params: query }).then(({ data }) => data),
   );
 }
@@ -51,7 +54,7 @@ export async function listAssemblies(query: AssemblyListQuery): Promise<Assembly
 export async function getAssembly(id: string): Promise<AssemblyDetail | null> {
   if (!assemblyIdSchema.safeParse(id).success) return null;
   return orNotFound(() =>
-    tenantAdminCall((config) =>
+    tenantCall((config) =>
       zewaApi.get<AssemblyDetail>(assemblyPath(id), config).then(({ data }) => data),
     ),
   );
@@ -71,38 +74,63 @@ export async function updateAssembly(id: string, input: unknown): Promise<Action
   );
 }
 
-export async function requestDocumentUpload(
+/** Reserva la subida (pendiente) y devuelve la URL prefirmada para el `PUT` del navegador. */
+function requestUpload(
   id: string,
+  collection: UploadCollection,
+  schema: z.ZodType,
   input: unknown,
-): Promise<ActionResult<DocumentUploadTarget>> {
+): Promise<ActionResult<UploadTarget>> {
   return runAction(() =>
-    tenantAdminCall((config) =>
+    tenantCall((config) =>
       zewaApi
-        .post<DocumentUploadTarget>(
-          `${assemblyPath(id)}/documents`,
-          parseInput(documentUploadRequestSchema, input),
-          config,
-        )
+        .post<UploadTarget>(uploadsPath(id, collection), parseInput(schema, input), config)
         .then(({ data }) => data),
     ),
   );
 }
 
-export async function confirmDocumentUpload(
+function confirmUpload(
   id: string,
-  documentId: string,
+  collection: UploadCollection,
+  uploadId: string,
 ): Promise<ActionResult<AssemblyDetail>> {
   return mutateAssembly((config) =>
-    zewaApi.post<AssemblyDetail>(`${documentPath(id, documentId)}/confirm`, undefined, config),
+    zewaApi.post<AssemblyDetail>(`${uploadPath(id, collection, uploadId)}/confirm`, undefined, config),
   );
 }
 
-export async function cancelDocumentUpload(id: string, documentId: string): Promise<ActionResult<null>> {
+/** Solo retira una subida sin verificar; zewa-api responde 409 si ya está en el expediente. */
+function cancelUpload(id: string, collection: UploadCollection, uploadId: string): Promise<ActionResult<null>> {
   return runAction(async () => {
-    await tenantAdminCall((config) => zewaApi.delete(documentPath(id, documentId), config));
+    await tenantCall((config) => zewaApi.delete(uploadPath(id, collection, uploadId), config));
     refreshTenantViews();
     return null;
   });
+}
+
+export async function requestDocumentUpload(id: string, input: unknown): Promise<ActionResult<UploadTarget>> {
+  return requestUpload(id, "documents", documentUploadRequestSchema, input);
+}
+
+export async function confirmDocumentUpload(id: string, documentId: string): Promise<ActionResult<AssemblyDetail>> {
+  return confirmUpload(id, "documents", documentId);
+}
+
+export async function cancelDocumentUpload(id: string, documentId: string): Promise<ActionResult<null>> {
+  return cancelUpload(id, "documents", documentId);
+}
+
+export async function requestProxyUpload(id: string, input: unknown): Promise<ActionResult<UploadTarget>> {
+  return requestUpload(id, "proxies", proxyUploadRequestSchema, input);
+}
+
+export async function confirmProxyUpload(id: string, proxyId: string): Promise<ActionResult<AssemblyDetail>> {
+  return confirmUpload(id, "proxies", proxyId);
+}
+
+export async function cancelProxyUpload(id: string, proxyId: string): Promise<ActionResult<null>> {
+  return cancelUpload(id, "proxies", proxyId);
 }
 
 export async function closeAssembly(id: string): Promise<ActionResult<AssemblyDetail>> {

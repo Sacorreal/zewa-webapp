@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { DocumentUploadTarget } from "../types/assembly.types";
+import type { UploadTarget } from "../types/assembly.types";
 
 export const UPLOAD_FAILED_MESSAGE =
   "No se pudo subir el archivo. Revisa tu conexión e inténtalo de nuevo.";
@@ -9,7 +9,7 @@ export const UPLOAD_FAILED_MESSAGE =
  * ni el API reciben el binario (las grabaciones pueden pesar varios GB).
  */
 export async function putFileToStorage(
-  target: DocumentUploadTarget,
+  target: UploadTarget,
   file: File,
   onProgress: (percent: number) => void,
   signal?: AbortSignal,

@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
-import { AUDIT_ACTION_LABELS, ROLE_LABELS } from "../../content/client-labels";
+import { roleLabel } from "@/domains/tenant-auth/content/roles";
+import { AUDIT_ACTION_LABELS } from "../../content/client-labels";
 import type { ClientDetail as ClientDetailData } from "../../types/client.types";
 import { TenantLogo } from "@/components/shared/tenant-logo";
 import {
@@ -14,6 +15,8 @@ import {
   MembershipStatusBadge,
 } from "../status-pill";
 import { ClientStatusActions } from "./client-status-actions";
+import { ClientStructurePanel } from "./client-structure-panel";
+import type { UnitStructure } from "@/domains/property-structure/types/structure.types";
 import { TenantDocumentsManager } from "@/domains/tenant-documents/components/tenant-documents-manager";
 import {
   addClientDocument,
@@ -21,7 +24,7 @@ import {
   updateClientDocument,
 } from "../../services/clients.actions";
 
-export function ClientDetail({ client }: { client: ClientDetailData }) {
+export function ClientDetail({ client, structure }: { client: ClientDetailData; structure: UnitStructure }) {
   const invitation = client.invitation;
   const canResendInvitation =
     client.status !== "SUSPENDED" && invitation !== null && invitation.state !== "ACCEPTED";
@@ -31,7 +34,7 @@ export function ClientDetail({ client }: { client: ClientDetailData }) {
       <PageHeader
         eyebrow="Cliente"
         title={client.name}
-        description={`NIT ${client.taxId}`}
+        description={`NIT ${client.taxId} · ${client.code ? `Sigla ${client.code}` : "Sin sigla registrada"}`}
         actions={
           <>
             <Link
@@ -88,7 +91,7 @@ export function ClientDetail({ client }: { client: ClientDetailData }) {
               <li key={membership.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                 <span className="truncate text-sm font-medium text-navy">{membership.email}</span>
                 <span className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-                  {membership.roles.map((role) => ROLE_LABELS[role] ?? role).join(", ")}
+                  {membership.roles.map(roleLabel).join(", ")}
                   <MembershipStatusBadge status={membership.status} />
                 </span>
               </li>
@@ -96,6 +99,10 @@ export function ClientDetail({ client }: { client: ClientDetailData }) {
           </ul>
         </Panel>
       </div>
+
+      <Panel title="Estructura del conjunto">
+        <ClientStructurePanel clientId={client.id} structure={structure} />
+      </Panel>
 
       <Panel title="Documentos de contexto para el agente de IA">
         <TenantDocumentsManager

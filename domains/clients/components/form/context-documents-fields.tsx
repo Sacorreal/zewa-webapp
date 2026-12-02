@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { suggestDocumentName } from "@/lib/forms/named-documents";
 import { DOCUMENT_NAME_MAX_LENGTH, MAX_DOCUMENTS_PER_UPLOAD } from "@/lib/validation/document";
+import { PDF_ACCEPT_ATTRIBUTE } from "@/lib/validation/pdf";
 import { CONTEXT_DOCUMENTS_PURPOSE } from "@/domains/tenant-documents/content/tenant-documents.content";
 import type { CreateClientInput } from "../../validations/client.schema";
 
@@ -19,7 +20,7 @@ interface ContextDocumentsFieldsProps {
   disabled?: boolean;
 }
 
-const HINT = `Opcional. Cualquier formato, hasta 20 MB por archivo, ${MAX_DOCUMENTS_PER_UPLOAD} archivos y 50 MB en total.`;
+const HINT = `Opcional. Solo PDF, hasta 20 MB por archivo, ${MAX_DOCUMENTS_PER_UPLOAD} archivos y 50 MB en total.`;
 
 /** Documentos de contexto del agente de IA: cada archivo con el nombre que lo identifica. */
 export function ContextDocumentsFields({
@@ -95,6 +96,7 @@ export function ContextDocumentsFields({
           ref={inputRef}
           id={inputId}
           type="file"
+          accept={PDF_ACCEPT_ATTRIBUTE}
           multiple
           className="sr-only"
           disabled={disabled || isFull}

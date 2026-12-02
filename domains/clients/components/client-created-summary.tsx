@@ -41,6 +41,7 @@ export function ClientCreatedSummary({ result, onCreateAnother }: ClientCreatedS
           </span>
         </SummaryItem>
         <SummaryItem label="NIT">{client.taxId}</SummaryItem>
+        <SummaryItem label="Sigla">{client.code ?? "—"}</SummaryItem>
         <SummaryItem label="Administrador">{invitation.email}</SummaryItem>
         <SummaryItem label="Estado">
           <ClientStatusBadge status={client.status} />

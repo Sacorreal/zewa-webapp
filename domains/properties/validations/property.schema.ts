@@ -2,22 +2,20 @@ import { z } from "zod";
 import { paginationQueryShape } from "@/lib/api/paginated";
 import { PROPERTY_OCCUPANCIES, PROPERTY_STATUSES } from "../types/property.types";
 
-export const PROPERTY_CODE_MAX_LENGTH = 20;
 export const MAX_COEFFICIENT = 100;
 const COEFFICIENT_DECIMALS = 6;
 const SEARCH_MAX_LENGTH = 100;
 
-const codeField = (label: string, required: string) =>
-  z
-    .string()
-    .trim()
-    .min(1, required)
-    .max(PROPERTY_CODE_MAX_LENGTH, `${label} no puede superar ${PROPERTY_CODE_MAX_LENGTH} caracteres.`);
+const toCoefficient = (value: string | number | null): number | null => {
+  if (typeof value !== "string") return value;
+  const cleaned = value.replace("%", "").replace(",", ".").trim();
+  return cleaned === "" ? null : Number(cleaned);
+};
 
-/** Acepta coma o punto decimal y el símbolo `%`, como el CSV. */
+/** Opcional (vacío → `null`, sin coeficiente). Acepta coma o punto decimal y el símbolo `%`, como el CSV. */
 const coefficientField = z
-  .union([z.string(), z.number()])
-  .transform((value) => (typeof value === "number" ? value : Number(value.replace("%", "").replace(",", ".").trim())))
+  .union([z.string(), z.number(), z.null()])
+  .transform(toCoefficient)
   .pipe(
     z
       .number({ message: "El coeficiente debe ser un número." })
@@ -27,21 +25,21 @@ const coefficientField = z
       .refine(
         (value) => Number(value.toFixed(COEFFICIENT_DECIMALS)) === value,
         `El coeficiente admite máximo ${COEFFICIENT_DECIMALS} decimales.`,
-      ),
+      )
+      .nullable(),
   );
-
-export const propertySchema = z.object({
-  tower: codeField("La torre", "La torre es obligatoria."),
-  unit: codeField("El apartamento", "El apartamento es obligatorio."),
-  coefficient: coefficientField,
-});
 
 export const occupancySchema = z.enum(PROPERTY_OCCUPANCIES);
 
-export const updatePropertySchema = propertySchema.extend({ occupancy: occupancySchema.optional() });
+/** Lo que edita el administrador; la ubicación es de la estructura del conjunto. */
+export const coefficientSchema = z.object({ coefficient: coefficientField });
 
-export type PropertyFormValues = z.input<typeof propertySchema>;
-export type PropertyInput = z.output<typeof propertySchema>;
+export const updatePropertySchema = z
+  .object({ coefficient: coefficientField.optional(), occupancy: occupancySchema.optional() })
+  .refine((value) => value.coefficient !== undefined || value.occupancy !== undefined, "No hay cambios para guardar.");
+
+export type CoefficientFormValues = z.input<typeof coefficientSchema>;
+export type CoefficientInput = z.output<typeof coefficientSchema>;
 export type UpdatePropertyInput = z.output<typeof updatePropertySchema>;
 
 export const propertyIdSchema = z.uuid();

@@ -12,6 +12,8 @@ import { listAssemblies } from "@/domains/assemblies/services/assemblies.actions
 import { assemblyListQuerySchema } from "@/domains/assemblies/validations/assembly.schema";
 import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
 import { firstValues, pageHref, type SearchParams } from "@/lib/routing/search-params";
+import { VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
+import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
 
 export const metadata: Metadata = { title: "Asambleas generales" };
 
@@ -40,6 +42,7 @@ export default function AssembliesPage({ searchParams }: PageProps<"/conjunto/as
 }
 
 async function AssembliesResults({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await requireTenantCapability(...VIEW_OR_MANAGE.assemblies);
   const params = await searchParams;
   const result = await listAssemblies(assemblyListQuerySchema.parse(firstValues(params)));
 

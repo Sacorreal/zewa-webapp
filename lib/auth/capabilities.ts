@@ -1,0 +1,46 @@
+/**
+ * Capacidades que consulta la zona del conjunto (espejo de `Capability` en
+ * zewa-api). Mostrar u ocultar con ellas es una ayuda: zewa-api decide.
+ */
+export const CAPABILITY = {
+  TenantProfileView: "tenant.profile.view",
+  TenantProfileManage: "tenant.profile.manage",
+  TenantDocumentsView: "tenant.documents.view",
+  TenantDocumentsManage: "tenant.documents.manage",
+  StructureView: "structure.view",
+  PropertiesView: "properties.view",
+  PropertiesManage: "properties.manage",
+  CensusView: "census.view",
+  CensusManage: "census.manage",
+  AssembliesView: "assemblies.view",
+  AssembliesManage: "assemblies.manage",
+  CouncilView: "council.view",
+  CouncilManage: "council.manage",
+  SanctionsView: "sanctions.view",
+  SanctionsManage: "sanctions.manage",
+  SanctionNumberingManage: "sanctions.numbering.manage",
+  DefenseAnalysisManage: "defense-analysis.manage",
+  MembersView: "members.view",
+  MembersManage: "members.manage",
+  RolesAssign: "roles.assign",
+  ProxyAuthorizationsManage: "proxy-authorizations.manage",
+} as const;
+
+export type CapabilityKey = (typeof CAPABILITY)[keyof typeof CAPABILITY];
+
+/** Pares «ver o gestionar»: quien gestiona también ve. */
+export const VIEW_OR_MANAGE = {
+  profile: [CAPABILITY.TenantProfileView, CAPABILITY.TenantProfileManage],
+  documents: [CAPABILITY.TenantDocumentsView, CAPABILITY.TenantDocumentsManage],
+  properties: [CAPABILITY.PropertiesView, CAPABILITY.PropertiesManage],
+  census: [CAPABILITY.CensusView, CAPABILITY.CensusManage],
+  assemblies: [CAPABILITY.AssembliesView, CAPABILITY.AssembliesManage],
+  council: [CAPABILITY.CouncilView, CAPABILITY.CouncilManage],
+  sanctions: [CAPABILITY.SanctionsView, CAPABILITY.SanctionsManage],
+  members: [CAPABILITY.MembersView, CAPABILITY.MembersManage, CAPABILITY.RolesAssign],
+} as const satisfies Record<string, readonly CapabilityKey[]>;
+
+/** Verdadero si tiene al menos una de las capacidades pedidas. */
+export function hasCapability(granted: readonly string[], ...required: readonly CapabilityKey[]): boolean {
+  return required.some((key) => granted.includes(key));
+}

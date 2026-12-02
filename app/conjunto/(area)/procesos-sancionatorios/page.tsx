@@ -1,28 +1,68 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { PendingPage } from "@/components/layout/pending-page";
+import { PageHeader } from "@/components/layout/page-header";
+import { Pagination } from "@/components/shared/pagination";
+import { TableSkeleton } from "@/components/shared/table-card";
+import { buttonVariants } from "@/components/ui/button";
+import { MissingTenantCodeNotice } from "@/domains/sanction-processes/components/missing-tenant-code-notice";
+import { SanctionProcessesFilters } from "@/domains/sanction-processes/components/sanction-processes-filters";
+import { SanctionProcessesTable } from "@/domains/sanction-processes/components/sanction-processes-table";
+import { listSanctionProcesses } from "@/domains/sanction-processes/services/sanction-processes.actions";
+import { sanctionListQuerySchema } from "@/domains/sanction-processes/validations/sanction-process.schema";
 import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
-import { requireTenantAdministrator } from "@/lib/auth/tenant-session.server";
+import { VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
+import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
+import { firstValues, pageHref, type SearchParams } from "@/lib/routing/search-params";
 
-export const metadata: Metadata = { title: "Inasistencia a asamblea" };
+export const metadata: Metadata = { title: "Procesos sancionatorios" };
 
-export default function SanctionProcessesPage() {
+export default function SanctionProcessesPage({
+  searchParams,
+}: PageProps<"/conjunto/procesos-sancionatorios">) {
   return (
-    <Suspense>
-      <SanctionProcessesContent />
-    </Suspense>
+    <>
+      <PageHeader
+        eyebrow="Procesos sancionatorios"
+        title="Procesos sancionatorios"
+        description="Procesos de convivencia (PSC) y de incumplimiento de la participación en asamblea (IPA) de la copropiedad."
+        actions={
+          <Link href={TENANT_ROUTES.newSanction} className={buttonVariants()}>
+            <Plus data-icon="inline-start" aria-hidden="true" />
+            Crear nuevo proceso
+          </Link>
+        }
+      />
+      <Suspense>
+        <MissingTenantCodeNotice />
+      </Suspense>
+      <Suspense>
+        <SanctionProcessesFilters />
+      </Suspense>
+      <Suspense fallback={<TableSkeleton />}>
+        <SanctionProcessesResults searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
 
-async function SanctionProcessesContent() {
-  await requireTenantAdministrator();
+async function SanctionProcessesResults({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const [result, { tenant }] = await Promise.all([
+    listSanctionProcesses(sanctionListQuerySchema.parse(firstValues(params))),
+    requireTenantCapability(...VIEW_OR_MANAGE.sanctions),
+  ]);
+
   return (
-    <PendingPage
-      title="Inasistencia a asamblea"
-      description="Aquí gestionarás los procesos por inasistencia a la asamblea. Mientras tanto, deja listos los inmuebles y el censo: serán la base de cada proceso."
-      backHref={TENANT_ROUTES.properties}
-      backLabel="Ir a inmuebles"
-      className="rounded-card py-16"
-    />
+    <div className="flex flex-col gap-4">
+      <SanctionProcessesTable processes={result.items} scheme={tenant.locationScheme} />
+      <Pagination
+        page={result.page}
+        pageSize={result.pageSize}
+        total={result.total}
+        hrefFor={(page) => pageHref(TENANT_ROUTES.sanctions, params, page)}
+      />
+    </div>
   );
 }

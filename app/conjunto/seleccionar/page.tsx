@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "Elige tu conjunto" };
 export default function SelectTenantPage() {
   return (
     <AuthCardLayout
-      eyebrow="Residentes y propietarios"
+      eyebrow="Tus conjuntos"
       title="Elige tu conjunto"
-      description="Tu cuenta pertenece a varios conjuntos. Selecciona en cuál quieres ingresar."
+      description="Tu cuenta pertenece a varios conjuntos. Selecciona en cuál quieres ingresar: tus roles y permisos son los de ese conjunto."
     >
       <Suspense fallback={<SelectableTenantsSkeleton />}>
         <SelectableTenants />

@@ -8,8 +8,8 @@ import { zewaApi } from "@/lib/api/zewa-api.server";
 import {
   importTenantCsv,
   refreshTenantViews,
-  tenantAdminCall,
-} from "@/lib/auth/tenant-admin.server";
+  tenantCall,
+} from "@/lib/auth/tenant-call.server";
 import type { CsvImportResult } from "@/lib/forms/csv-import";
 import type { CensusList } from "../types/census.types";
 import {
@@ -26,7 +26,7 @@ const CENSUS_PATH = "/tenant/census";
 const occupantPath = (id: string) => `/tenant/occupants/${parseInput(occupantIdSchema, id)}`;
 
 export async function listCensus(query: CensusListQuery): Promise<CensusList> {
-  return tenantAdminCall((config) =>
+  return tenantCall((config) =>
     zewaApi.get<CensusList>(CENSUS_PATH, { ...config, params: query }).then(({ data }) => data),
   );
 }
@@ -40,7 +40,7 @@ export async function registerOccupant(
     const id = parseInput(propertyIdSchema, propertyId);
     const occupant = parseInput(registerOccupantSchema, input);
     const body = { ...toProfilePayload(occupant), email: occupant.email, relation: occupant.relation };
-    const created = await tenantAdminCall((config) =>
+    const created = await tenantCall((config) =>
       zewaApi
         .post<Occupant>(`/tenant/properties/${id}/occupants`, body, config)
         .then(({ data }) => data),
@@ -53,7 +53,7 @@ export async function registerOccupant(
 export async function updateOccupant(id: string, input: unknown): Promise<ActionResult<Occupant>> {
   return runAction(async () => {
     const body = toProfilePayload(parseInput(memberProfileSchema, input));
-    const updated = await tenantAdminCall((config) =>
+    const updated = await tenantCall((config) =>
       zewaApi.patch<Occupant>(occupantPath(id), body, config).then(({ data }) => data),
     );
     refreshTenantViews();
@@ -63,7 +63,7 @@ export async function updateOccupant(id: string, input: unknown): Promise<Action
 
 export async function removeOccupant(id: string): Promise<ActionResult<null>> {
   return runAction(async () => {
-    await tenantAdminCall((config) => zewaApi.delete(occupantPath(id), config));
+    await tenantCall((config) => zewaApi.delete(occupantPath(id), config));
     refreshTenantViews();
     return null;
   });

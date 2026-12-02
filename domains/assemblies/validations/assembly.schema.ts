@@ -27,15 +27,26 @@ export type AssemblyInput = z.infer<typeof assemblySchema>;
 
 export const assemblyIdSchema = z.uuid();
 
-export const documentUploadRequestSchema = z.object({
-  type: z.enum(UPLOADABLE_DOCUMENT_TYPES),
+/** Archivo declarado para la subida directa al storage. */
+const declaredFileShape = {
   fileName: z.string().trim().min(1).max(FILE_NAME_MAX_LENGTH),
   contentType: z.string().max(FILE_NAME_MAX_LENGTH),
   sizeBytes: z.number().int().positive("El archivo está vacío."),
+};
+
+export const documentUploadRequestSchema = z.object({
+  type: z.enum(UPLOADABLE_DOCUMENT_TYPES),
+  ...declaredFileShape,
   name: z.string().trim().max(ANNEX_NAME_MAX_LENGTH).optional(),
 });
 
 export type DocumentUploadRequest = z.infer<typeof documentUploadRequestSchema>;
+
+/** Poder de un inmueble elegido de la estructura del conjunto, más su PDF. */
+export const proxyUploadRequestSchema = z.object({
+  propertyId: z.uuid("Elige la unidad."),
+  ...declaredFileShape,
+});
 
 export const assemblyListQuerySchema = z.object({
   search: z.string().trim().max(SEARCH_MAX_LENGTH).optional().catch(undefined),

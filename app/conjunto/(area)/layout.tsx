@@ -25,7 +25,7 @@ export default function TenantWorkspaceLayout({ children }: LayoutProps<"/conjun
         </Suspense>
       }
       navigation={
-        <Suspense fallback={<TenantNavigation administrator={false} />}>
+        <Suspense fallback={<TenantNavigation capabilities={[]} />}>
           <TenantSessionNavigation />
         </Suspense>
       }

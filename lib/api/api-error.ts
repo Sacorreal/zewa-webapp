@@ -7,6 +7,8 @@ interface NestErrorBody {
   statusCode?: number;
   message?: string | string[];
   error?: string;
+  /** Motivo de una denegación (p. ej. `CAPABILITY_DENIED`), si zewa-api lo envía. */
+  code?: string;
 }
 
 export class ApiError extends Error {
@@ -14,6 +16,7 @@ export class ApiError extends Error {
     message: string,
     readonly status: number | null,
     readonly details: string[] = [],
+    readonly code: string | null = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -25,7 +28,7 @@ function fromNestBody(body: NestErrorBody | undefined, status: number): ApiError
     ? body.message
     : [body?.message ?? body?.error ?? UNEXPECTED_ERROR_MESSAGE];
 
-  return new ApiError(messages[0], status, messages);
+  return new ApiError(messages[0], status, messages, body?.code ?? null);
 }
 
 export function toApiError(error: unknown): ApiError {

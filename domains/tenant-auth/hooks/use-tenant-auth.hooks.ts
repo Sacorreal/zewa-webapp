@@ -20,4 +20,13 @@ export const useAdministratorLogin = () => useSessionMutation(loginAsAdministrat
 
 export const useResidentLogin = () => useSessionMutation(loginAsResident);
 
-export const useSelectTenant = () => useSessionMutation(selectTenant);
+/**
+ * Al elegir (o cambiar de) conjunto se recarga la página completa: así no
+ * sobrevive en el navegador ningún dato en caché del conjunto anterior.
+ */
+export function useSelectTenant() {
+  return useMutation({
+    mutationFn: (tenantId: string) => unwrapAction(selectTenant(tenantId)),
+    onSuccess: (destination) => window.location.assign(destination),
+  });
+}

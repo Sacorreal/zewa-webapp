@@ -14,7 +14,7 @@ import {
 } from "@/lib/auth/session-tokens";
 import { requireAccountSession, withTenantSession } from "@/lib/auth/tenant-session.server";
 import { type EmailLoginInput, emailLoginSchema } from "@/lib/validation/credentials";
-import { isResidentRole } from "../content/roles";
+import { isPersonRole } from "../content/roles";
 import type {
   MembershipSummary,
   SelectableTenant,
@@ -53,12 +53,12 @@ export async function listSelectableTenants(): Promise<SelectableTenant[]> {
   return memberships
     .filter(
       ({ tenantStatus, membershipStatus, roles }) =>
-        tenantStatus === ACTIVE && membershipStatus === ACTIVE && roles.some(isResidentRole),
+        tenantStatus === ACTIVE && membershipStatus === ACTIVE && roles.some(isPersonRole),
     )
     .map(({ tenantId, tenantName, roles }) => ({
       id: tenantId,
       name: tenantName,
-      roles: roles.filter(isResidentRole),
+      roles: roles.filter(isPersonRole),
     }));
 }
 

@@ -19,6 +19,13 @@ export interface CsvImportResult {
   updated: number;
 }
 
+/** «3 inmuebles nuevos y 2 actualizados»; omite los nuevos en cargas que solo actualizan. */
+export function describeImport({ created, updated }: CsvImportResult, itemsLabel: string): string {
+  return created > 0
+    ? `${created} ${itemsLabel} nuevos y ${updated} actualizados`
+    : `${updated} ${itemsLabel} actualizados`;
+}
+
 /** Ayuda que la pantalla muestra sobre cada columna de la plantilla. */
 export interface CsvColumnHelp {
   key: string;

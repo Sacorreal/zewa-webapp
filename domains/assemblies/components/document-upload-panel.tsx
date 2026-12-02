@@ -25,6 +25,7 @@ import {
   type UploadableDocumentType,
 } from "../types/assembly.types";
 import { ANNEX_NAME_MAX_LENGTH } from "../validations/assembly.schema";
+import { UploadProgress } from "./upload-progress";
 
 const TYPE_ID = "document-type";
 const NAME_ID = "annex-name";
@@ -155,19 +156,7 @@ export function DocumentUploadPanel({ assembly }: { assembly: AssemblyDetail }) 
         />
       )}
 
-      {upload.isPending && (
-        <div className="flex flex-col gap-1.5" role="status" aria-live="polite">
-          <div className="h-2 overflow-hidden rounded-full bg-subtle">
-            <div
-              className="h-full rounded-full bg-petrol transition-[width]"
-              style={{ width: `${upload.progress}%` }}
-            />
-          </div>
-          <span className="text-xs text-ink-soft tabular-nums">
-            {upload.progress < 100 ? `Subiendo… ${upload.progress} %` : "Verificando el archivo…"}
-          </span>
-        </div>
-      )}
+      {upload.isPending && <UploadProgress progress={upload.progress} />}
 
       <div className="flex justify-end">
         <Button onClick={review} disabled={upload.isPending}>

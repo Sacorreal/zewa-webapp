@@ -10,8 +10,19 @@ import { type UpdateClientInput, updateClientSchema } from "../../validations/cl
 import { ClientIdentityFields } from "./client-identity-fields";
 import { FormActions, FormSection } from "@/components/shared/form-layout";
 import { LogoField } from "@/components/shared/logo-field";
+import { UnitLocationSchemeFields } from "@/domains/property-structure/components/unit-location-scheme-fields";
+import { unitLocationSchemeInput } from "@/lib/forms/unit-location-scheme";
 
-export function EditClientForm({ client }: { client: ClientSummary }) {
+const LEVELS_LOCKED =
+  "El conjunto ya tiene unidades registradas: solo se pueden cambiar los nombres, no agregar ni quitar la agrupación.";
+
+interface EditClientFormProps {
+  client: ClientSummary;
+  /** Con unidades registradas no se puede cambiar la cantidad de niveles de ubicación. */
+  hasUnits: boolean;
+}
+
+export function EditClientForm({ client, hasUnits }: EditClientFormProps) {
   const updateClient = useUpdateClient(client.id);
   const {
     register,
@@ -21,7 +32,13 @@ export function EditClientForm({ client }: { client: ClientSummary }) {
     formState: { errors, isDirty },
   } = useForm<UpdateClientInput>({
     resolver: zodResolver(updateClientSchema),
-    defaultValues: { name: client.name, taxId: client.taxId, removeLogo: false },
+    defaultValues: {
+      name: client.name,
+      taxId: client.taxId,
+      code: client.code ?? "",
+      location: unitLocationSchemeInput(client.locationScheme),
+      removeLogo: false,
+    },
   });
 
   const removeLogo = useWatch({ control, name: "removeLogo" });
@@ -54,6 +71,15 @@ export function EditClientForm({ client }: { client: ClientSummary }) {
               disabled={pending}
             />
           )}
+        />
+      </FormSection>
+
+      <FormSection title="Ubicación de las unidades">
+        <UnitLocationSchemeFields
+          control={control}
+          errors={errors.location}
+          disabled={pending}
+          levelsLockedReason={hasUnits ? LEVELS_LOCKED : undefined}
         />
       </FormSection>
 

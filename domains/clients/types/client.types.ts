@@ -1,5 +1,6 @@
 import type { ContextDocument } from "@/domains/tenant-documents/types/tenant-document.types";
 import type { Paginated } from "@/lib/api/paginated";
+import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 
 /** Contratos de zewa-api para el panel global (`/admin/clients`). */
 
@@ -13,6 +14,9 @@ export interface ClientSummary {
   id: string;
   name: string;
   taxId: string;
+  /** Sigla (NDP); `null` en conjuntos registrados antes de existir. */
+  code: string | null;
+  locationScheme: UnitLocationScheme;
   logoUrl: string | null;
   administratorEmail: string | null;
   status: ClientStatus;

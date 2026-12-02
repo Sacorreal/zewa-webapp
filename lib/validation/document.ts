@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { isPdfFile } from "./pdf";
 
-/** Límites de zewa-api para documentos de contexto (cualquier formato). */
+/** Límites de zewa-api para documentos de contexto (solo PDF). */
 export const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
 export const DOCUMENTS_TOTAL_MAX_BYTES = 50 * 1024 * 1024;
 export const MAX_DOCUMENTS_PER_UPLOAD = 10;
@@ -18,7 +19,8 @@ const documentName = z
 const documentFile = z
   .instanceof(File, { message: "Adjunta el documento." })
   .refine((file) => file.size > 0, "El documento está vacío.")
-  .refine((file) => file.size <= DOCUMENT_MAX_BYTES, "El documento no puede superar 20 MB.");
+  .refine((file) => file.size <= DOCUMENT_MAX_BYTES, "El documento no puede superar 20 MB.")
+  .refine(isPdfFile, "El documento debe ser un PDF.");
 
 /** Un documento con el nombre que le da quien lo carga. */
 export const namedDocumentSchema = z.object({ name: documentName, file: documentFile });

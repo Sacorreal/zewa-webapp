@@ -1,4 +1,4 @@
-import { tenantCsvDownload } from "@/lib/auth/tenant-admin.server";
+import { tenantCsvDownload } from "@/lib/auth/tenant-call.server";
 
 /** Plantilla CSV del censo (la genera zewa-api). */
 export function GET() {

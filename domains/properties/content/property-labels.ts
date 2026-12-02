@@ -3,7 +3,6 @@ import type {
   DocumentType,
   OccupantStatus,
   PropertyOccupancy,
-  PropertyReference,
   PropertyRelation,
   PropertyStatus,
 } from "../types/property.types";
@@ -42,11 +41,8 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
 export const occupancyLabel = (occupancy: PropertyOccupancy | null) =>
   occupancy ? OCCUPANCY_LABELS[occupancy] : "Sin definir";
 
-/** «Torre 1 · Apto 101». */
-export const propertyLabel = ({ tower, unit }: Pick<PropertyReference, "tower" | "unit">) =>
-  `Torre ${tower} · Apto ${unit}`;
-
 const coefficientFormatter = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 6 });
 
 /** Coeficiente de copropiedad en porcentaje. */
-export const formatCoefficient = (value: number) => `${coefficientFormatter.format(value)} %`;
+export const formatCoefficient = (value: number | null) =>
+  value === null ? "Sin registrar" : `${coefficientFormatter.format(value)} %`;

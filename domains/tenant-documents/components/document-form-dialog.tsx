@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { suggestDocumentName } from "@/lib/forms/named-documents";
 import { DOCUMENT_NAME_MAX_LENGTH } from "@/lib/validation/document";
+import { PDF_ACCEPT_ATTRIBUTE } from "@/lib/validation/pdf";
 import type { ContextDocument } from "../types/tenant-document.types";
 
 interface DocumentFormInput {
@@ -105,6 +106,7 @@ export function DocumentFormDialog<Input extends DocumentFormInput>({
             label="Archivo"
             hint={fileHint}
             placeholder={filePlaceholder}
+            accept={PDF_ACCEPT_ATTRIBUTE}
             file={file}
             onFileChange={chooseFile}
             error={errors.file}

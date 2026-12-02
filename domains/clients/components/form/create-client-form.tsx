@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormAlert } from "@/components/shared/form-alert";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,29 @@ import { ClientIdentityFields } from "./client-identity-fields";
 import { FormActions, FormSection } from "@/components/shared/form-layout";
 import { LogoField } from "@/components/shared/logo-field";
 import { ContextDocumentsFields } from "./context-documents-fields";
+import { DocumentFileField } from "@/components/shared/document-file-field";
+import { CSV_ACCEPT_ATTRIBUTE } from "@/lib/forms/csv-import";
+import { newStructureTemplateHref } from "../../content/structure-import";
+import { UnitLocationSchemeFields } from "@/domains/property-structure/components/unit-location-scheme-fields";
+import {
+  csvColumnKey,
+  DEFAULT_UNIT_LOCATION_SCHEME,
+  lowerLabel,
+  pluralLabel,
+} from "@/domains/property-structure/content/unit-location";
+import { unitLocationSchemeInput } from "@/lib/forms/unit-location-scheme";
+import type { UnitLocationSchemeInput } from "@/lib/validation/unit-location";
 
 const EMAIL_HINT = "Recibirá la invitación para activar su cuenta de administrador.";
+
+/** «CSV con las columnas manzana;casa, una fila por unidad (máximo 2 MB).» */
+function structureHint({ grouped, sectionLabel, unitLabel }: UnitLocationSchemeInput): string {
+  const columns = [grouped ? sectionLabel : "", unitLabel]
+    .map((label) => csvColumnKey(label))
+    .filter(Boolean)
+    .join(";");
+  return `CSV con las columnas ${columns}, una fila por unidad (máximo 2 MB).`;
+}
 
 export function CreateClientForm() {
   const createClient = useCreateClient();
@@ -26,8 +47,16 @@ export function CreateClientForm() {
     formState: { errors },
   } = useForm<CreateClientInput>({
     resolver: zodResolver(createClientSchema),
-    defaultValues: { name: "", taxId: "", administratorEmail: "", documents: [] },
+    defaultValues: {
+      name: "",
+      taxId: "",
+      code: "",
+      administratorEmail: "",
+      documents: [],
+      location: unitLocationSchemeInput(DEFAULT_UNIT_LOCATION_SCHEME),
+    },
   });
+  const location = useWatch({ control, name: "location" });
 
   if (createClient.data) {
     return (
@@ -58,6 +87,36 @@ export function CreateClientForm() {
           name="logo"
           render={({ field, fieldState }) => (
             <LogoField
+              file={field.value}
+              onFileChange={field.onChange}
+              error={fieldState.error?.message}
+              disabled={pending}
+            />
+          )}
+        />
+      </FormSection>
+
+      <FormSection title="Estructura del conjunto">
+        <UnitLocationSchemeFields control={control} errors={errors.location} disabled={pending} />
+        <p className="text-sm text-ink-soft">
+          Las unidades del conjunto crean sus inmuebles y son la única fuente de los selectores de unidad. La plantilla
+          usa los nombres elegidos arriba.{" "}
+          <a
+            href={newStructureTemplateHref(location)}
+            className="font-medium text-petrol underline-offset-4 hover:underline"
+          >
+            Descargar plantilla
+          </a>
+        </p>
+        <Controller
+          control={control}
+          name="structure"
+          render={({ field, fieldState }) => (
+            <DocumentFileField
+              label={`Archivo de ${lowerLabel(pluralLabel(location.unitLabel || "Unidad"))}`}
+              hint={structureHint(location)}
+              placeholder="Elige el archivo .csv"
+              accept={CSV_ACCEPT_ATTRIBUTE}
               file={field.value}
               onFileChange={field.onChange}
               error={fieldState.error?.message}

@@ -31,8 +31,8 @@ const FILTERS: readonly SelectFilter[] = [
 export function ClientsFilters() {
   return (
     <ListFilters
-      searchLabel="Buscar clientes por nombre o NIT"
-      searchPlaceholder="Buscar por nombre o NIT"
+      searchLabel="Buscar clientes por nombre, sigla o NIT"
+      searchPlaceholder="Buscar por nombre, sigla o NIT"
       selects={FILTERS}
     />
   );

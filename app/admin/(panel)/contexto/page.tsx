@@ -19,7 +19,7 @@ export default function PlatformContextPage() {
       <PageHeader
         eyebrow="Administración global"
         title="Contexto ZEWA"
-        description="Documentos que el agente de IA consulta en todos los conjuntos (p. ej. Ley 675 de 2001). Se acepta cualquier formato."
+        description="Documentos que el agente de IA consulta en todos los conjuntos (p. ej. Ley 675 de 2001). Solo se aceptan archivos PDF."
       />
       <Suspense fallback={<DetailSkeleton />}>
         <PlatformContextContent />

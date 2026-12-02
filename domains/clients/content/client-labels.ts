@@ -32,10 +32,6 @@ export const MEMBERSHIP_STATUS_LABELS: Record<ClientMembership["status"], Labele
   REVOKED: { label: "Revocada", tone: "neutral" },
 };
 
-export const ROLE_LABELS: Record<string, string> = {
-  ADMINISTRADOR: "Administrador",
-};
-
 export const AUDIT_ACTION_LABELS: Record<string, string> = {
   CLIENT_CREATED: "Cliente creado",
   CLIENT_UPDATED: "Datos actualizados",
@@ -46,4 +42,6 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   TENANT_DOCUMENT_ADDED: "Documento agregado",
   TENANT_DOCUMENT_UPDATED: "Documento actualizado",
   TENANT_DOCUMENT_REMOVED: "Documento eliminado",
+  PROPERTY_STRUCTURE_IMPORTED: "Estructura de unidades cargada",
+  PROPERTY_DELETED: "Unidad retirada de la estructura",
 };

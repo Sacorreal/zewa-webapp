@@ -1,4 +1,5 @@
 import type { Labeled } from "@/components/shared/status-pill";
+import { PDF_ACCEPT_ATTRIBUTE, PDF_FORMATS_LABEL } from "@/lib/validation/pdf";
 import type {
   AssemblyDocumentType,
   AssemblyStatus,
@@ -19,6 +20,7 @@ export const ASSEMBLY_STATUS_LABELS: Record<AssemblyStatus, Labeled> = {
 
 const MB = 1024 * 1024;
 const GB = 1024 * MB;
+const PDF_ONLY = { accept: PDF_ACCEPT_ATTRIBUTE, formats: PDF_FORMATS_LABEL } as const;
 
 /**
  * Espejo de las reglas de zewa-api (`ASSEMBLY_DOCUMENT_RULES`) para guiar la UI.
@@ -41,8 +43,7 @@ export const DOCUMENT_TYPE_RULES: Record<UploadableDocumentType, DocumentTypeRul
     required: true,
     multiple: false,
     maxBytes: 20 * MB,
-    accept: ".pdf,.doc,.docx,.jpg,.jpeg,.png",
-    formats: "PDF, Word o imagen",
+    ...PDF_ONLY,
     requiresName: false,
   },
   ATTENDANCE: {
@@ -54,22 +55,12 @@ export const DOCUMENT_TYPE_RULES: Record<UploadableDocumentType, DocumentTypeRul
     formats: "PDF, Excel o CSV",
     requiresName: false,
   },
-  PROXY: {
-    label: "Poderes",
-    required: false,
-    multiple: true,
-    maxBytes: 20 * MB,
-    accept: ".pdf,application/pdf",
-    formats: "solo PDF; al cerrar se unifican en un único PDF",
-    requiresName: false,
-  },
   MINUTES: {
     label: "Acta de asamblea",
     required: true,
     multiple: false,
     maxBytes: 20 * MB,
-    accept: ".pdf,.doc,.docx",
-    formats: "PDF o Word",
+    ...PDF_ONLY,
     requiresName: false,
   },
   AUDIT_REPORT: {
@@ -77,8 +68,7 @@ export const DOCUMENT_TYPE_RULES: Record<UploadableDocumentType, DocumentTypeRul
     required: false,
     multiple: false,
     maxBytes: 20 * MB,
-    accept: ".pdf,.doc,.docx",
-    formats: "PDF o Word",
+    ...PDF_ONLY,
     requiresName: false,
   },
   RECORDING: {
@@ -99,6 +89,12 @@ export const DOCUMENT_TYPE_RULES: Record<UploadableDocumentType, DocumentTypeRul
     requiresName: true,
   },
 };
+
+/** Espejo de `ASSEMBLY_PROXY_RULE` de zewa-api: un PDF por inmueble. */
+export const PROXY_FILE_RULE = {
+  maxBytes: 20 * MB,
+  ...PDF_ONLY,
+} as const;
 
 export const documentTypeLabel = (type: AssemblyDocumentType): string =>
   type === "PROXIES_MERGED" ? "Poderes unificados" : DOCUMENT_TYPE_RULES[type].label;

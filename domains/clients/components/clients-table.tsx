@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/format";
 import type { ClientSummary } from "../types/client.types";
 import { ClientStatusBadge } from "./status-pill";
 
-const COLUMNS = ["Conjunto", "NIT", "Administrador", "Estado", "Creado"] as const;
+const COLUMNS = ["Conjunto", "NIT", "Sigla", "Administrador", "Estado", "Creado"] as const;
 
 export function ClientsTable({ clients }: { clients: ClientSummary[] }) {
   if (clients.length === 0) {
@@ -35,6 +35,7 @@ export function ClientsTable({ clients }: { clients: ClientSummary[] }) {
             </Link>
           </TableCell>
           <TableCell className="px-4 tabular-nums">{client.taxId}</TableCell>
+          <TableCell className="px-4">{client.code ?? "—"}</TableCell>
           <TableCell className="max-w-56 truncate px-4">{client.administratorEmail ?? "—"}</TableCell>
           <TableCell className="px-4">
             <ClientStatusBadge status={client.status} />

@@ -8,7 +8,7 @@ import type { AddDocumentAction } from "../types/tenant-document.types";
 import { addDocumentSchema } from "../validations/tenant-document.schema";
 import { DocumentFormDialog } from "./document-form-dialog";
 
-/** Agrega un documento de contexto (cualquier formato) con su nombre. */
+/** Agrega un documento de contexto (PDF) con su nombre. */
 export function AddDocumentDialog({
   action,
   description,
@@ -31,7 +31,7 @@ export function AddDocumentDialog({
         title="Agregar documento"
         description={description}
         submitLabel="Agregar documento"
-        fileHint="Cualquier formato, hasta 20 MB."
+        fileHint="Solo PDF, hasta 20 MB."
         filePlaceholder="Selecciona el archivo"
         schema={addDocumentSchema}
         mutation={add}

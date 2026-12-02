@@ -7,7 +7,7 @@ import { parseDocumentEdit, parseDocumentUpload } from "@/lib/actions/parse-docu
 import { parseInput } from "@/lib/actions/parse-input";
 import { zewaApi } from "@/lib/api/zewa-api.server";
 import { requireAdminSession, withAdminSession } from "@/lib/auth/admin-session.server";
-import { tenantAdminCall } from "@/lib/auth/tenant-admin.server";
+import { tenantCall } from "@/lib/auth/tenant-call.server";
 import { revalidatePath } from "next/cache";
 
 /** Contexto global de ZEWA (solo SUPERADMIN). */
@@ -27,7 +27,7 @@ export async function listPlatformDocuments(): Promise<ContextDocument[]> {
 }
 
 export async function listPlatformDocumentsForTenant(): Promise<ContextDocument[]> {
-  return tenantAdminCall((config) =>
+  return tenantCall((config) =>
     zewaApi
       .get<ContextDocument[]>(TENANT_PLATFORM_DOCUMENTS_PATH, config)
       .then(({ data }) => data),

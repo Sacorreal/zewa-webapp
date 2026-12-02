@@ -6,15 +6,16 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import {
   OCCUPANT_STATUS_LABELS,
   RELATION_LABELS,
-  propertyLabel,
 } from "@/domains/properties/content/property-labels";
+import { formatUnitLocation } from "@/domains/property-structure/content/unit-location";
+import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 import type { Occupant } from "@/domains/properties/types/property.types";
 import { propertyRoute } from "@/domains/tenant-dashboard/content/tenant-routes";
 import { occupantDocument, occupantName } from "../content/census-labels";
 
 const COLUMNS = ["Persona", "Inmueble", "Relación", "Documento", "Contacto", "Estado"] as const;
 
-export function CensusTable({ occupants }: { occupants: Occupant[] }) {
+export function CensusTable({ occupants, scheme }: { occupants: Occupant[]; scheme: UnitLocationScheme }) {
   if (occupants.length === 0) {
     return (
       <EmptyState
@@ -37,7 +38,7 @@ export function CensusTable({ occupants }: { occupants: Occupant[] }) {
               href={propertyRoute(occupant.property.id)}
               className="text-navy hover:text-petrol"
             >
-              {propertyLabel(occupant.property)}
+              {formatUnitLocation(scheme, occupant.property)}
             </Link>
           </TableCell>
           <TableCell className="px-4">{RELATION_LABELS[occupant.relation].singular}</TableCell>

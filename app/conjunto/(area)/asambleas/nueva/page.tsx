@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { AssemblyCreateForm } from "@/domains/assemblies/components/assembly-create-form";
-import { requireTenantAdministrator } from "@/lib/auth/tenant-session.server";
+import { CAPABILITY } from "@/lib/auth/capabilities";
+import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
 
 export const metadata: Metadata = { title: "Registrar asamblea" };
 
@@ -22,6 +23,6 @@ export default function NewAssemblyPage() {
 }
 
 async function NewAssemblyContent() {
-  await requireTenantAdministrator();
+  await requireTenantCapability(CAPABILITY.AssembliesManage);
   return <AssemblyCreateForm />;
 }

@@ -12,6 +12,8 @@ import {
   removeTenantDocument,
   updateTenantDocument,
 } from "@/domains/tenant-documents/services/tenant-documents.actions";
+import { VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
+import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
 
 export const metadata: Metadata = { title: "Contexto IA" };
 
@@ -23,7 +25,7 @@ export default function TenantDocumentsPage() {
       <div className="flex flex-col gap-6">
         <SectionHeader
           title="Contexto del conjunto"
-          description="Reglamento de propiedad horizontal, manual de convivencia y demás documentos propios del conjunto que el agente de IA consulta. Se acepta cualquier formato."
+          description="Reglamento de propiedad horizontal, manual de convivencia y demás documentos propios del conjunto que el agente de IA consulta. Solo se aceptan archivos PDF."
         />
         <Suspense fallback={<DetailSkeleton />}>
           <TenantDocumentsContent />
@@ -41,6 +43,7 @@ export default function TenantDocumentsPage() {
 }
 
 async function TenantDocumentsContent() {
+  await requireTenantCapability(...VIEW_OR_MANAGE.documents);
   const documents = await listTenantDocuments();
   return (
     <section className={CARD_CLASS}>

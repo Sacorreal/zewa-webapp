@@ -19,8 +19,8 @@ const FILTERS: readonly SelectFilter[] = [
 export function PropertiesFilters() {
   return (
     <ListFilters
-      searchLabel="Buscar inmuebles por torre o apartamento"
-      searchPlaceholder="Buscar por torre o apartamento (p. ej. 1 101)"
+      searchLabel="Buscar inmuebles por su ubicación"
+      searchPlaceholder="Buscar por ubicación (p. ej. 1 101)"
       selects={FILTERS}
     />
   );

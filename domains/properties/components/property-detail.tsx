@@ -7,10 +7,10 @@ import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes"
 import {
   PROPERTY_STATUS_LABELS,
   formatCoefficient,
-  propertyLabel,
 } from "../content/property-labels";
+import { formatUnitLocation } from "@/domains/property-structure/content/unit-location";
+import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 import type { PropertyDetail as PropertyDetailData } from "../types/property.types";
-import { DeletePropertyButton } from "./delete-property-button";
 import { OccupancySelect } from "./occupancy-select";
 import { PropertyFormDialog } from "./property-form-dialog";
 
@@ -18,7 +18,8 @@ const LESSEES_LOCKED =
   "Solo se registran arrendatarios cuando el inmueble está arrendado. Cambia la ocupación para agregarlos.";
 
 /** Ficha del inmueble: datos, ocupación y censo (propietarios y arrendatarios). */
-export function PropertyDetail({ property }: { property: PropertyDetailData }) {
+export function PropertyDetail({ property, scheme }: { property: PropertyDetailData; scheme: UnitLocationScheme }) {
+  const label = formatUnitLocation(scheme, property);
   const owners = property.occupants.filter(({ relation }) => relation === "OWNER");
   const lessees = property.occupants.filter(({ relation }) => relation === "LESSEE");
   const leased = property.occupancy === "LEASED";
@@ -35,13 +36,8 @@ export function PropertyDetail({ property }: { property: PropertyDetailData }) {
             Inmuebles
           </Link>
         }
-        title={propertyLabel(property)}
-        actions={
-          <>
-            <PropertyFormDialog property={property} />
-            <DeletePropertyButton property={property} />
-          </>
-        }
+        title={label}
+        actions={<PropertyFormDialog property={property} label={label} />}
       />
 
       <section className="grid gap-5 rounded-card border border-line bg-white p-5 shadow-card sm:grid-cols-3 sm:p-6">

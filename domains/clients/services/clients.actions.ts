@@ -5,7 +5,11 @@ import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { ApiError } from "@/lib/api/api-error";
 import { parseDocumentEdit, parseDocumentUpload } from "@/lib/actions/parse-document-upload";
 import { optionalFile, parseInput } from "@/lib/actions/parse-input";
+import { csvUploadBody } from "@/lib/api/csv-transfer.server";
 import { zewaApi } from "@/lib/api/zewa-api.server";
+import type { CsvImportResult } from "@/lib/forms/csv-import";
+import type { UnitStructure } from "@/domains/property-structure/types/structure.types";
+import { appendUnitLocationScheme, readUnitLocationScheme } from "@/lib/forms/unit-location-scheme";
 import { appendNamedDocuments, readNamedDocuments } from "@/lib/forms/named-documents";
 import { requireAdminSession, withAdminSession } from "@/lib/auth/admin-session.server";
 import type {
@@ -23,6 +27,7 @@ import {
   changeStatusSchema,
   clientIdSchema,
   createClientSchema,
+  structureUnitIdSchema,
   updateClientSchema,
 } from "../validations/client.schema";
 
@@ -71,6 +76,15 @@ export async function getClient(id: string): Promise<ClientDetail | null> {
   }
 }
 
+/** Esquema de ubicación y unidades del cliente, la fuente de los selectores del conjunto. */
+export async function getClientStructure(id: string): Promise<UnitStructure> {
+  await requireAdminSession();
+  assertClientId(id);
+  return withAdminSession((config) =>
+    zewaApi.get<UnitStructure>(`${CLIENTS_PATH}/${id}/structure`, config).then(({ data }) => data),
+  );
+}
+
 // ── Mutaciones ──
 
 export async function createClient(formData: FormData): Promise<ActionResult<ClientCreated>> {
@@ -78,17 +92,23 @@ export async function createClient(formData: FormData): Promise<ActionResult<Cli
     const input = parseInput(createClientSchema, {
       name: formData.get("name"),
       taxId: formData.get("taxId"),
+      code: formData.get("code"),
       administratorEmail: formData.get("administratorEmail"),
       logo: optionalFile(formData.get("logo")),
       documents: readNamedDocuments(formData),
+      location: readUnitLocationScheme(formData),
+      structure: formData.get("structure"),
     });
 
     const body = new FormData();
     body.set("name", input.name);
     body.set("taxId", input.taxId);
+    body.set("code", input.code);
     body.set("administratorEmail", input.administratorEmail);
     if (input.logo) body.set("logo", input.logo);
+    body.set("structure", input.structure);
     appendNamedDocuments(body, input.documents);
+    appendUnitLocationScheme(body, input.location);
 
     const created = await withAdminSession((config) =>
       zewaApi.post<ClientCreated>(CLIENTS_PATH, body, config).then(({ data }) => data),
@@ -107,6 +127,8 @@ export async function updateClient(
     const input = parseInput(updateClientSchema, {
       name: formData.get("name"),
       taxId: formData.get("taxId"),
+      code: formData.get("code"),
+      location: readUnitLocationScheme(formData),
       logo: optionalFile(formData.get("logo")),
       removeLogo: formData.get("removeLogo") === "true",
     });
@@ -114,6 +136,8 @@ export async function updateClient(
     const body = new FormData();
     body.set("name", input.name);
     body.set("taxId", input.taxId);
+    body.set("code", input.code);
+    appendUnitLocationScheme(body, input.location);
     if (input.logo) body.set("logo", input.logo);
     else if (input.removeLogo) body.set("removeLogo", "true");
 
@@ -172,6 +196,39 @@ export async function removeClientDocument(
     parseInput(documentIdSchema, documentId);
     await withAdminSession((config) =>
       zewaApi.delete(`${CLIENTS_PATH}/${id}/documents/${documentId}`, config),
+    );
+    refreshAdminViews();
+  });
+}
+
+/** Agrega unidades a la estructura (las existentes no se duplican). */
+export async function importClientStructure(
+  id: string,
+  formData: FormData,
+): Promise<ActionResult<CsvImportResult>> {
+  return runAction(async () => {
+    assertClientId(id);
+    const body = csvUploadBody(formData);
+    const result = await withAdminSession((config) =>
+      zewaApi
+        .post<CsvImportResult>(`${CLIENTS_PATH}/${id}/structure/import`, body, config)
+        .then(({ data }) => data),
+    );
+    refreshAdminViews();
+    return result;
+  });
+}
+
+/** Retira una unidad sin personas ni poderes registrados (si no, zewa-api responde 409). */
+export async function removeClientStructureUnit(
+  id: string,
+  propertyId: string,
+): Promise<ActionResult<void>> {
+  return runAction(async () => {
+    assertClientId(id);
+    parseInput(structureUnitIdSchema, propertyId);
+    await withAdminSession((config) =>
+      zewaApi.delete(`${CLIENTS_PATH}/${id}/structure/${propertyId}`, config),
     );
     refreshAdminViews();
   });

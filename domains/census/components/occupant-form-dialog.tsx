@@ -3,9 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, UserPlus } from "lucide-react";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { FormAlert } from "@/components/shared/form-alert";
-import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,36 +15,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  DOCUMENT_TYPE_LABELS,
-  RELATION_LABELS,
-} from "@/domains/properties/content/property-labels";
-import {
-  DOCUMENT_TYPES,
-  type Occupant,
-  type PropertyRelation,
-} from "@/domains/properties/types/property.types";
+import { RELATION_LABELS } from "@/domains/properties/content/property-labels";
+import type { Occupant, PropertyRelation } from "@/domains/properties/types/property.types";
+import { PersonProfileFields } from "./person-profile-fields";
 import { useRegisterOccupant, useUpdateOccupant } from "../hooks/use-occupant-mutations.hooks";
 import {
-  MEMBER_PROFILE_LIMITS,
   type RegisterOccupantFormValues,
   type RegisterOccupantInput,
   registerOccupantSchema,
 } from "../validations/occupant.schema";
-
-const NO_DOCUMENT = "NONE";
-const DOCUMENT_ITEMS = [
-  { value: NO_DOCUMENT, label: "Sin documento" },
-  ...DOCUMENT_TYPES.map((type) => ({ value: type, label: `${type} · ${DOCUMENT_TYPE_LABELS[type]}` })),
-];
 
 type OccupantFormDialogProps =
   | { mode: "create"; propertyId: string; relation: PropertyRelation }
@@ -85,7 +63,6 @@ export function OccupantFormDialog(props: OccupantFormDialogProps) {
   const update = useUpdateOccupant(editing ? props.occupant.id : "");
   const mutation = editing ? update : register;
   const {
-    register: field,
     control,
     handleSubmit,
     reset,
@@ -153,87 +130,12 @@ export function OccupantFormDialog(props: OccupantFormDialogProps) {
           </DialogHeader>
           <form id={formId} noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
             <FormAlert message={mutation.error?.message} />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id={`${formId}-firstName`} label="Nombres" error={errors.firstName?.message}>
-                <Input
-                  {...fieldA11y(`${formId}-firstName`, errors.firstName?.message)}
-                  maxLength={MEMBER_PROFILE_LIMITS.firstName}
-                  autoComplete="off"
-                  {...field("firstName")}
-                />
-              </FormField>
-              <FormField id={`${formId}-lastName`} label="Apellidos" error={errors.lastName?.message}>
-                <Input
-                  {...fieldA11y(`${formId}-lastName`, errors.lastName?.message)}
-                  maxLength={MEMBER_PROFILE_LIMITS.lastName}
-                  autoComplete="off"
-                  {...field("lastName")}
-                />
-              </FormField>
-              <FormField
-                id={`${formId}-documentType`}
-                label="Tipo de documento"
-                error={errors.documentType?.message}
-              >
-                <Controller
-                  control={control}
-                  name="documentType"
-                  render={({ field: select }) => (
-                    <Select
-                      items={DOCUMENT_ITEMS}
-                      value={select.value || NO_DOCUMENT}
-                      onValueChange={(value) =>
-                        select.onChange(value === NO_DOCUMENT ? "" : String(value))
-                      }
-                    >
-                      <SelectTrigger
-                        {...fieldA11y(`${formId}-documentType`, errors.documentType?.message)}
-                        className="w-full"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {DOCUMENT_ITEMS.map((item) => (
-                          <SelectItem key={item.value} value={item.value}>
-                            {item.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-              </FormField>
-              <FormField
-                id={`${formId}-documentNumber`}
-                label="Número de documento"
-                error={errors.documentNumber?.message}
-              >
-                <Input
-                  {...fieldA11y(`${formId}-documentNumber`, errors.documentNumber?.message)}
-                  maxLength={MEMBER_PROFILE_LIMITS.documentNumber}
-                  autoComplete="off"
-                  {...field("documentNumber")}
-                />
-              </FormField>
-              <FormField id={`${formId}-email`} label="Correo electrónico" error={errors.email?.message}>
-                <Input
-                  {...fieldA11y(`${formId}-email`, errors.email?.message)}
-                  type="email"
-                  autoComplete="off"
-                  readOnly={editing}
-                  className={editing ? "bg-subtle text-ink-soft" : undefined}
-                  {...field("email")}
-                />
-              </FormField>
-              <FormField id={`${formId}-phone`} label="Teléfono" error={errors.phone?.message}>
-                <Input
-                  {...fieldA11y(`${formId}-phone`, errors.phone?.message)}
-                  type="tel"
-                  autoComplete="off"
-                  {...field("phone")}
-                />
-              </FormField>
-            </div>
+            <PersonProfileFields
+              control={control}
+              errors={errors}
+              idPrefix={formId}
+              emailReadOnly={editing}
+            />
           </form>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" disabled={mutation.isPending} />}>

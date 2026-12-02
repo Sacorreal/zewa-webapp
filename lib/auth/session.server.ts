@@ -22,7 +22,22 @@ export interface SessionPrincipal {
 
 export type SessionCall = <T>(call: (config: AxiosRequestConfig) => Promise<T>) => Promise<T>;
 
-const UNAUTHENTICATED_STATUSES = new Set([401, 403]);
+/**
+ * 403 que no invalidan la sesión: la persona sigue dentro, solo le falta
+ * permiso para esa operación (la acción muestra el mensaje).
+ */
+const PERMISSION_DENIAL_CODES = new Set([
+  "CAPABILITY_DENIED",
+  "PROXY_AUTHORIZATION_DENIED",
+  "SELF_MANAGEMENT_FORBIDDEN",
+]);
+
+/** 401, o 403 por alcance o membresía inactiva: hay que volver a iniciar sesión. */
+function rejectsSession(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return false;
+  if (error.status === 401) return true;
+  return error.status === 403 && !PERMISSION_DENIAL_CODES.has(error.code ?? "");
+}
 
 /**
  * Acceso a zewa-api con la sesión de una zona. Si la API rechaza la sesión,
@@ -34,13 +49,7 @@ export function createSessionCall(profile: SessionProfile): SessionCall {
     try {
       return await call(config);
     } catch (error) {
-      if (
-        error instanceof ApiError &&
-        error.status !== null &&
-        UNAUTHENTICATED_STATUSES.has(error.status)
-      ) {
-        redirect(profile.loginPath);
-      }
+      if (rejectsSession(error)) redirect(profile.loginPath);
       throw error;
     }
   };

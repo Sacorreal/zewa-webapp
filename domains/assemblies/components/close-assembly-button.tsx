@@ -12,9 +12,7 @@ export function CloseAssemblyButton({ assembly }: { assembly: AssemblyDetail }) 
   const [open, setOpen] = useState(false);
   const close = useCloseAssembly(assembly.id);
   const ready = assembly.status === "IN_PROGRESS" && assembly.missingRequired.length === 0;
-  const hasProxies = assembly.documents.some(
-    ({ type, uploadStatus }) => type === "PROXY" && uploadStatus === "UPLOADED",
-  );
+  const hasProxies = assembly.proxies.some(({ uploadStatus }) => uploadStatus === "UPLOADED");
 
   return (
     <>
@@ -31,8 +29,8 @@ export function CloseAssemblyButton({ assembly }: { assembly: AssemblyDetail }) 
         onOpenChange={setOpen}
         title={`¿Cerrar el expediente ${assembly.code}?`}
         description={[
-          "Al cerrarlo, el expediente queda totalmente inmutable: no se podrán agregar documentos ni cambiar sus datos.",
-          hasProxies ? "Los poderes se unificarán en un solo PDF que reemplaza a los archivos individuales." : "",
+          "Al cerrarlo, el expediente queda totalmente inmutable: no se podrán agregar documentos ni poderes, ni cambiar sus datos.",
+          hasProxies ? "Además se generará un PDF con todos los poderes, por agrupación y unidad; los poderes individuales se conservan." : "",
           "Las subidas sin terminar se descartan.",
         ]
           .filter(Boolean)

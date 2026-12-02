@@ -26,6 +26,19 @@ export function isNavItemActive(pathname: string | null, { href, exact }: NavIte
   return !exact && (pathname?.startsWith(`${href}/`) ?? false);
 }
 
+/**
+ * Href del ítem activo: si varios coinciden (`/procesos` y `/procesos/configuracion`),
+ * gana el más específico.
+ */
+export function activeHref(pathname: string | null, items: readonly NavItem[]): string | undefined {
+  return items
+    .filter((item) => isNavItemActive(pathname, item))
+    .reduce<string | undefined>(
+      (best, { href }) => (best === undefined || href.length > best.length ? href : best),
+      undefined,
+    );
+}
+
 /** Navegación de la barra lateral. Lee la ruta actual (dato de runtime) dentro de `<Suspense>`. */
 export function SidebarNav({ sections }: { sections: readonly NavSection[] }) {
   return (
@@ -47,6 +60,7 @@ function NavigationLinks({
   pathname: string | null;
 }) {
   const { collapsed, closeMenu } = useShell();
+  const currentHref = activeHref(pathname, sections.flatMap(({ items }) => items));
 
   return (
     <nav className="-mx-1 flex flex-col gap-5 overflow-y-auto px-1">
@@ -64,7 +78,7 @@ function NavigationLinks({
           )}
           <ul className="flex flex-col gap-1">
             {section.items.map((item) => {
-              const active = isNavItemActive(pathname, item);
+              const active = item.href === currentHref;
               const Icon = item.icon;
               return (
                 <li key={item.href}>

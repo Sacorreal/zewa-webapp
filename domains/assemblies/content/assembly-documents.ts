@@ -6,11 +6,10 @@ import {
 } from "../types/assembly.types";
 import { DOCUMENT_TYPE_RULES } from "./assembly-labels";
 
-/** Orden de presentación del expediente; los poderes unificados van junto a los poderes. */
+/** Orden de presentación del expediente. */
 export const DOCUMENT_DISPLAY_ORDER: readonly AssemblyDocumentType[] = [
   "CONVOCATION",
   "ATTENDANCE",
-  "PROXY",
   "PROXIES_MERGED",
   "MINUTES",
   "AUDIT_REPORT",
@@ -21,14 +20,14 @@ export const DOCUMENT_DISPLAY_ORDER: readonly AssemblyDocumentType[] = [
 export const uploadedDocuments = (documents: readonly AssemblyDocument[]) =>
   documents.filter(({ uploadStatus }) => uploadStatus === "UPLOADED");
 
-/** Cuántos documentos verificados hay de cada tipo (los poderes unificados cuentan como poderes). */
+/** Cuántos documentos verificados hay de cada tipo cargable (el PDF de poderes lo genera el cierre). */
 export function countByType(documents: readonly AssemblyDocument[]): Record<UploadableDocumentType, number> {
   const counts = Object.fromEntries(UPLOADABLE_DOCUMENT_TYPES.map((type) => [type, 0])) as Record<
     UploadableDocumentType,
     number
   >;
   for (const { type } of uploadedDocuments(documents)) {
-    counts[type === "PROXIES_MERGED" ? "PROXY" : type] += 1;
+    if (type !== "PROXIES_MERGED") counts[type] += 1;
   }
   return counts;
 }

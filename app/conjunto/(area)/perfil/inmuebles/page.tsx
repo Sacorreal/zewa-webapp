@@ -11,6 +11,8 @@ import { PropertiesToolbar } from "@/domains/properties/components/properties-to
 import { listProperties } from "@/domains/properties/services/properties.actions";
 import { propertyListQuerySchema } from "@/domains/properties/validations/property.schema";
 import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
+import { VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
+import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
 import { firstValues, pageHref, type SearchParams } from "@/lib/routing/search-params";
 
 export const metadata: Metadata = { title: "Inmuebles" };
@@ -20,8 +22,12 @@ export default function PropertiesPage({ searchParams }: PageProps<"/conjunto/pe
     <>
       <SectionHeader
         title="Inmuebles"
-        description="Torres, apartamentos y coeficientes de copropiedad: la base del censo y de los procesos de la asamblea."
-        actions={<PropertiesToolbar />}
+        description="Unidades privadas y coeficientes de copropiedad: la base del censo y de los procesos de la asamblea."
+        actions={
+          <Suspense>
+            <PropertiesToolbarLoader />
+          </Suspense>
+        }
       />
       <Suspense fallback={<StatCardsSkeleton />}>
         <PropertiesSummaryCards />
@@ -36,13 +42,21 @@ export default function PropertiesPage({ searchParams }: PageProps<"/conjunto/pe
   );
 }
 
+async function PropertiesToolbarLoader() {
+  const { tenant } = await requireTenantCapability(...VIEW_OR_MANAGE.properties);
+  return <PropertiesToolbar scheme={tenant.locationScheme} />;
+}
+
 async function PropertiesResults({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
-  const result = await listProperties(propertyListQuerySchema.parse(firstValues(params)));
+  const [result, { tenant }] = await Promise.all([
+    listProperties(propertyListQuerySchema.parse(firstValues(params))),
+    requireTenantCapability(...VIEW_OR_MANAGE.properties),
+  ]);
 
   return (
     <div className="flex flex-col gap-4">
-      <PropertiesTable properties={result.items} />
+      <PropertiesTable properties={result.items} scheme={tenant.locationScheme} />
       <Pagination
         page={result.page}
         pageSize={result.pageSize}

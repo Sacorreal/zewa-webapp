@@ -8,19 +8,20 @@ import {
   PROPERTY_STATUS_LABELS,
   formatCoefficient,
   occupancyLabel,
-  propertyLabel,
 } from "../content/property-labels";
+import { formatUnitLocation } from "@/domains/property-structure/content/unit-location";
+import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 import type { Property } from "../types/property.types";
 
 const COLUMNS = ["Inmueble", "Coeficiente", "Ocupación", "Propietarios", "Arrendatarios", "Estado"] as const;
 
-export function PropertiesTable({ properties }: { properties: Property[] }) {
+export function PropertiesTable({ properties, scheme }: { properties: Property[]; scheme: UnitLocationScheme }) {
   if (properties.length === 0) {
     return (
       <EmptyState
         icon={Building}
         title="No hay inmuebles que coincidan"
-        description="Ajusta los filtros, registra un inmueble o cárgalos desde un archivo CSV."
+        description="Ajusta los filtros. Si el conjunto no tiene inmuebles, solicita al equipo de ZEWA el registro de su estructura."
       />
     );
   }
@@ -34,7 +35,7 @@ export function PropertiesTable({ properties }: { properties: Property[] }) {
               href={propertyRoute(property.id)}
               className="font-medium text-navy hover:text-petrol"
             >
-              {propertyLabel(property)}
+              {formatUnitLocation(scheme, property)}
             </Link>
           </TableCell>
           <TableCell className="px-4 tabular-nums">{formatCoefficient(property.coefficient)}</TableCell>

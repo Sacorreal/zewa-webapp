@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { DetailSkeleton } from "@/components/layout/detail-skeleton";
 import { PageHeader } from "@/components/layout/page-header";
 import { EditClientForm } from "@/domains/clients/components/form/edit-client-form";
-import { getClient } from "@/domains/clients/services/clients.actions";
+import { getClient, getClientStructure } from "@/domains/clients/services/clients.actions";
+import { structureUnitCount } from "@/domains/property-structure/content/unit-location";
 
 export const metadata: Metadata = { title: "Editar cliente" };
 
@@ -22,6 +23,7 @@ async function EditClientContent({ params }: { params: Promise<{ id: string }> }
   const { id } = await params;
   const client = await getClient(id);
   if (!client) notFound();
+  const structure = await getClientStructure(id);
 
   return (
     <>
@@ -30,7 +32,7 @@ async function EditClientContent({ params }: { params: Promise<{ id: string }> }
         title={client.name}
         description="El correo del administrador no se edita aquí: se gestiona con la invitación."
       />
-      <EditClientForm client={client} />
+      <EditClientForm client={client} hasUnits={structureUnitCount(structure) > 0} />
     </>
   );
 }

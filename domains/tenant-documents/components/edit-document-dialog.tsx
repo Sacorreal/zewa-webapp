@@ -22,7 +22,7 @@ export function EditDocumentDialog({ document, action, onClose }: EditDocumentDi
       title="Editar documento"
       description={`Archivo actual: ${document.fileName}. Si eliges otro, reemplazará al actual como contexto del agente de IA.`}
       submitLabel="Guardar cambios"
-      fileHint="Opcional. Cualquier formato, hasta 20 MB."
+      fileHint="Opcional. Solo PDF, hasta 20 MB."
       filePlaceholder="Conservar el archivo actual"
       initialName={document.name}
       schema={editDocumentSchema}

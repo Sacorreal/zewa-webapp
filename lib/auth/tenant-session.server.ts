@@ -2,6 +2,8 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { zewaApi } from "@/lib/api/zewa-api.server";
+import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
+import { type CapabilityKey, hasCapability } from "./capabilities";
 import { createSessionCall, fetchPrincipal, type SessionPrincipal } from "./session.server";
 import { TENANT_SELECTION_PATH, TENANT_SESSION } from "./session-tokens";
 
@@ -10,9 +12,15 @@ export interface TenantWorkspace {
   id: string;
   name: string;
   taxId: string;
+  /** Sigla (NDP) del conjunto; sin ella no se pueden crear procesos sancionatorios. */
+  code: string | null;
+  /** Cómo nombra el conjunto la ubicación de sus unidades. */
+  locationScheme: UnitLocationScheme;
   status: string;
   logoUrl: string | null;
   roles: string[];
+  /** Capacidades efectivas en el conjunto (unión de las de sus roles vigentes). */
+  capabilities: string[];
 }
 
 export interface TenantSession {
@@ -43,18 +51,12 @@ export const requireTenantSession = cache(async (): Promise<TenantSession> => {
   return { user, tenant };
 });
 
-const ADMINISTRATOR_ROLE = "ADMINISTRADOR";
-
-export function isTenantAdministrator(tenant: Pick<TenantWorkspace, "roles">): boolean {
-  return tenant.roles.includes(ADMINISTRATOR_ROLE);
-}
-
 /**
- * DAL de la administración del conjunto: exige el rol ADMINISTRADOR y, si no
- * lo tiene, envía al inicio de la zona. zewa-api vuelve a validarlo en cada llamada.
+ * DAL de una sección del conjunto: exige al menos una de las capacidades y,
+ * sin ninguna, envía al inicio de la zona. zewa-api vuelve a validarla en cada llamada.
  */
-export const requireTenantAdministrator = cache(async (): Promise<TenantSession> => {
+export async function requireTenantCapability(...required: readonly CapabilityKey[]): Promise<TenantSession> {
   const session = await requireTenantSession();
-  if (!isTenantAdministrator(session.tenant)) redirect(TENANT_SESSION.homePath);
+  if (!hasCapability(session.tenant.capabilities, ...required)) redirect(TENANT_SESSION.homePath);
   return session;
-});
+}
