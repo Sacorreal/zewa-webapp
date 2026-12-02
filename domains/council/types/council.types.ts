@@ -43,3 +43,10 @@ export interface CouncilAcceptancePreview {
 export interface CouncilAcceptanceResult {
   status: CouncilMemberStatus;
 }
+
+/** Configuración del consejo; `updatedAt` es `null` si nunca se ha guardado. */
+export interface CouncilSettings {
+  /** Correo colectivo al que se notifica al consejo como órgano. */
+  notificationEmail: string | null;
+  updatedAt: string | null;
+}

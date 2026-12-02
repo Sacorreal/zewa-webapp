@@ -11,9 +11,14 @@ import {
   getCouncilCandidates,
   removeCouncilMember,
   resendCouncilInvitation,
+  updateCouncilSettings,
 } from "../services/council.actions";
 import type { CouncilMember } from "../types/council.types";
-import type { AppointCouncilMemberInput, ChangeCouncilRoleInput } from "../validations/council.schema";
+import type {
+  AppointCouncilMemberInput,
+  ChangeCouncilRoleInput,
+  CouncilSettingsInput,
+} from "../validations/council.schema";
 
 const ACCEPTANCE_SENT = "Le enviamos un correo para que acepte el nombramiento.";
 
@@ -60,6 +65,19 @@ export function useRemoveCouncilMember(member: CouncilMember) {
   return useMutation({
     mutationFn: () => unwrapAction(removeCouncilMember(member.id)),
     onSuccess: () => toast.success(`${member.memberName} fue retirado del consejo.`),
+    onError: notifyError,
+  });
+}
+
+export function useUpdateCouncilSettings() {
+  return useMutation({
+    mutationFn: (input: CouncilSettingsInput) => unwrapAction(updateCouncilSettings(input)),
+    onSuccess: ({ notificationEmail }) =>
+      toast.success(
+        notificationEmail
+          ? `Guardamos el correo del consejo. Enviamos una confirmación a ${notificationEmail}.`
+          : "Quitamos el correo del consejo.",
+      ),
     onError: notifyError,
   });
 }

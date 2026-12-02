@@ -4,16 +4,18 @@ import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { parseInput } from "@/lib/actions/parse-input";
 import { zewaApi } from "@/lib/api/zewa-api.server";
 import { refreshTenantViews, tenantCall } from "@/lib/auth/tenant-call.server";
-import type { CouncilCandidate, CouncilMember } from "../types/council.types";
+import type { CouncilCandidate, CouncilMember, CouncilSettings } from "../types/council.types";
 import {
   appointCouncilMemberSchema,
   changeCouncilRoleSchema,
   councilIdSchema,
+  councilSettingsSchema,
 } from "../validations/council.schema";
 
 /** Puente BFF del consejo de administración del conjunto. */
 
 const COUNCIL_PATH = "/tenant/council";
+const SETTINGS_PATH = `${COUNCIL_PATH}/settings`;
 const memberPath = (id: string) => `${COUNCIL_PATH}/${parseInput(councilIdSchema, id)}`;
 
 // ── Lecturas ──
@@ -40,7 +42,21 @@ export async function getCouncilCandidates(propertyId: string): Promise<ActionRe
   );
 }
 
+export async function getCouncilSettings(): Promise<CouncilSettings> {
+  return tenantCall((config) => zewaApi.get<CouncilSettings>(SETTINGS_PATH, config).then(({ data }) => data));
+}
+
 // ── Mutaciones ──
+
+/** Registra, cambia o (vacío) quita el correo colectivo del consejo. */
+export async function updateCouncilSettings(input: unknown): Promise<ActionResult<CouncilSettings>> {
+  return runAction(async () => {
+    const body = parseInput(councilSettingsSchema, input);
+    const { data } = await tenantCall((config) => zewaApi.put<CouncilSettings>(SETTINGS_PATH, body, config));
+    refreshTenantViews();
+    return data;
+  });
+}
 
 export async function appointCouncilMember(input: unknown): Promise<ActionResult<CouncilMember>> {
   return runAction(async () => {

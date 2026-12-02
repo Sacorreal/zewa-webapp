@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { optionalEmailField } from "@/lib/validation/contact";
 import { COUNCIL_ROLES } from "../types/council.types";
 
 export const councilIdSchema = z.uuid();
@@ -29,3 +30,7 @@ export const councilAnswerSchema = z.object({
   answer: z.enum(["accept", "decline"]),
 });
 export type CouncilAnswerInput = z.infer<typeof councilAnswerSchema>;
+
+/** Correo colectivo del consejo; vacío lo quita. */
+export const councilSettingsSchema = z.object({ notificationEmail: optionalEmailField });
+export type CouncilSettingsInput = z.output<typeof councilSettingsSchema>;
