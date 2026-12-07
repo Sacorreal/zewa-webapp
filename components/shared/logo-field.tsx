@@ -19,7 +19,7 @@ interface LogoFieldProps {
   disabled?: boolean;
 }
 
-const HINT = "Opcional. PNG, JPG o WEBP de hasta 5 MB. Sin logo se usa el símbolo de ZEWA.";
+const HINT = "Opcional. Imagen PNG de hasta 5 MB. Sin logo se usa el símbolo de ZEWA.";
 
 export function LogoField({
   file,
