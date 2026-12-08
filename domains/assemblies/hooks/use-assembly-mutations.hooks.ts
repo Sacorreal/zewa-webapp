@@ -8,8 +8,8 @@ import { assemblyRoute } from "@/domains/tenant-dashboard/content/tenant-routes"
 import type { ActionResult } from "@/lib/actions/action-result";
 import { notifyError } from "@/lib/actions/notify";
 import { unwrapAction } from "@/lib/actions/unwrap-action";
+import { declaredFile, putFileToStorage } from "@/lib/uploads/direct-upload.client";
 import { DOCUMENT_TYPE_RULES } from "../content/assembly-labels";
-import { putFileToStorage } from "../services/assembly-upload.client";
 import {
   cancelDocumentUpload,
   cancelProxyUpload,
@@ -101,8 +101,6 @@ function useDirectUpload<Input>(
 
   return { ...mutation, progress };
 }
-
-const declaredFile = (file: File) => ({ fileName: file.name, contentType: file.type, sizeBytes: file.size });
 
 export interface DocumentUploadInput {
   type: UploadableDocumentType;

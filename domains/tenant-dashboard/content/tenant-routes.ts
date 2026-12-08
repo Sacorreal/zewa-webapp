@@ -27,3 +27,6 @@ export const sanctionFlowRoute = (type: string) =>
   `${TENANT_ROUTES.newSanction}/${type.toLowerCase()}`;
 
 export const memberRoute = (membershipId: string) => `${TENANT_ROUTES.members}/${membershipId}`;
+
+/** Listado IPA en borrador o confirmado (apertura por asamblea). */
+export const ipaBatchRoute = (batchId: string) => `${sanctionFlowRoute("ipa")}/${batchId}`;

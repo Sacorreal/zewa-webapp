@@ -4,8 +4,28 @@ import type { Paginated } from "@/lib/api/paginated";
 export const SANCTION_PROCESS_TYPES = ["PSC", "IPA"] as const;
 export type SanctionProcessType = (typeof SANCTION_PROCESS_TYPES)[number];
 
-/** Estados generales; los flujos de cada tipo agregarán sus etapas. */
-export const SANCTION_PROCESS_STATUSES = ["OPEN", "CLOSED"] as const;
+/** Estados del expediente (espejo de `SanctionProcessStatus` en zewa-api). */
+export const SANCTION_PROCESS_STATUSES = [
+  "OPEN",
+  "CLOSED",
+  "PENDING_NOTIFICATION",
+  "AWAITING_DEFENSE",
+  "DEFENSE_REVIEW",
+  "AWAITING_RESOLUTION",
+  "RESOLUTION_NOTIFICATION",
+  "APPEAL_WINDOW",
+  "APPEAL_REVIEW",
+  "JUDICIAL_WINDOW",
+  "JUDICIAL_INQUIRY",
+  "JUDICIAL_SUSPENDED",
+  "FIRM",
+  "CHARGE_ORDERED",
+  "CHARGED",
+  "PENDING_PAYMENT",
+  "PAID",
+  "REVOKED",
+  "EXPIRED_TERMS",
+] as const;
 export type SanctionProcessStatus = (typeof SANCTION_PROCESS_STATUSES)[number];
 
 export interface SanctionProcess {

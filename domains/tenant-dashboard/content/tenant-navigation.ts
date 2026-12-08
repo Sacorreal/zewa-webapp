@@ -53,9 +53,9 @@ const TENANT_NAV: readonly GuardedNavSection[] = [
       { href: TENANT_ROUTES.sanctions, label: "Procesos", icon: FileWarning, requires: VIEW_OR_MANAGE.sanctions },
       {
         href: TENANT_ROUTES.sanctionNumbering,
-        label: "Numeración",
+        label: "Configuración",
         icon: Hash,
-        requires: [CAPABILITY.SanctionNumberingManage],
+        requires: [CAPABILITY.SanctionNumberingManage, CAPABILITY.SanctionSettingsManage],
       },
     ],
   },

@@ -19,6 +19,12 @@ export const CAPABILITY = {
   SanctionsView: "sanctions.view",
   SanctionsManage: "sanctions.manage",
   SanctionNumberingManage: "sanctions.numbering.manage",
+  SanctionSettingsManage: "sanctions.settings.manage",
+  SanctionsIpaOpen: "sanctions.ipa.open",
+  SanctionsCouncilDecide: "sanctions.council.decide",
+  SanctionNoticesManage: "sanctions.notices.manage",
+  SanctionAccountingCharge: "sanctions.accounting.charge",
+  SanctionPaymentsManage: "sanctions.payments.manage",
   DefenseAnalysisManage: "defense-analysis.manage",
   FinesView: "fines.view",
   FineScheduleManage: "fines.schedule.manage",
@@ -42,6 +48,9 @@ export const VIEW_OR_MANAGE = {
   sanctions: [CAPABILITY.SanctionsView, CAPABILITY.SanctionsManage],
   members: [CAPABILITY.MembersView, CAPABILITY.MembersManage, CAPABILITY.RolesAssign],
 } as const satisfies Record<string, readonly CapabilityKey[]>;
+
+/** Quien puede iniciar procesos sancionatorios (IPA hoy; PSC con su flujo). */
+export const OPEN_SANCTION_CAPABILITIES = [CAPABILITY.SanctionsIpaOpen, CAPABILITY.SanctionsManage] as const;
 
 /** Verdadero si tiene al menos una de las capacidades pedidas. */
 export function hasCapability(granted: readonly string[], ...required: readonly CapabilityKey[]): boolean {

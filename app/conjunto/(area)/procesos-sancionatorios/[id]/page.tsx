@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DetailSkeleton } from "@/components/layout/detail-skeleton";
+import { SanctionCaseDetail } from "@/domains/sanction-cases/components/sanction-case-detail";
+import { getSanctionCase } from "@/domains/sanction-cases/services/sanction-cases.actions";
 import { SanctionProcessDetail } from "@/domains/sanction-processes/components/sanction-process-detail";
 import { getSanctionProcess } from "@/domains/sanction-processes/services/sanction-processes.actions";
 import { VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
 import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
 
-export const metadata: Metadata = { title: "Proceso sancionatorio" };
+export const metadata: Metadata = { title: "Expediente sancionatorio" };
 
 export default function SanctionProcessPage({
   params,
@@ -21,7 +23,11 @@ export default function SanctionProcessPage({
 
 async function SanctionProcessContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [process, { tenant }] = await Promise.all([getSanctionProcess(id), requireTenantCapability(...VIEW_OR_MANAGE.sanctions)]);
+  const { tenant } = await requireTenantCapability(...VIEW_OR_MANAGE.sanctions);
+  const sanctionCase = await getSanctionCase(id);
+  if (sanctionCase) return <SanctionCaseDetail sanctionCase={sanctionCase} capabilities={tenant.capabilities} />;
+  // Procesos sin flujo (creados antes del expediente): solo sus datos generales.
+  const process = await getSanctionProcess(id);
   if (!process) notFound();
   return <SanctionProcessDetail process={process} scheme={tenant.locationScheme} />;
 }

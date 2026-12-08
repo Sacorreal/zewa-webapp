@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { MissingTenantCodeNotice } from "@/domains/sanction-processes/components/missing-tenant-code-notice";
 import { SanctionTypePicker } from "@/domains/sanction-processes/components/sanction-type-picker";
-import { CAPABILITY } from "@/lib/auth/capabilities";
+import { OPEN_SANCTION_CAPABILITIES } from "@/lib/auth/capabilities";
 import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
 
 export const metadata: Metadata = { title: "Crear proceso sancionatorio" };
@@ -27,6 +27,6 @@ export default function NewSanctionProcessPage() {
 }
 
 async function NewSanctionProcessContent() {
-  await requireTenantCapability(CAPABILITY.SanctionsManage);
+  await requireTenantCapability(...OPEN_SANCTION_CAPABILITIES);
   return <SanctionTypePicker />;
 }

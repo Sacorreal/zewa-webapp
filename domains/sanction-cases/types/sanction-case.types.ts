@@ -1,0 +1,232 @@
+import type { SanctionProcessStatus, SanctionProcessType } from "@/domains/sanction-processes/types/sanction-process.types";
+
+export type SanctionDocumentKind =
+  | "SUMMONS"
+  | "SANCTION_RESOLUTION_WITH_DEFENSE"
+  | "SANCTION_RESOLUTION_WITHOUT_DEFENSE"
+  | "NO_SANCTION_RESOLUTION"
+  | "APPEAL_DISMISSED"
+  | "APPEAL_GRANTED"
+  | "CLOSURE_EXPIRED_TERMS"
+  | "CLOSURE_REVOKED"
+  | "CLOSURE_PAID"
+  | "ACCOUNTING_ORDER";
+
+export type AttachmentOrigin =
+  | "ADMIN_EVIDENCE"
+  | "DEFENSE"
+  | "APPEAL"
+  | "COUNCIL_SUPPORT"
+  | "JUDICIAL"
+  | "PHYSICAL_NOTICE";
+
+/** Orígenes que se suben desde la zona del conjunto (segmento de la ruta del API). */
+export const TENANT_ATTACHMENT_ROUTES = {
+  COUNCIL_SUPPORT: "council-support",
+  JUDICIAL: "judicial",
+  PHYSICAL_NOTICE: "physical-notice",
+} as const;
+export type TenantAttachmentOrigin = keyof typeof TENANT_ATTACHMENT_ROUTES;
+
+export type DeliveryStatus = "PENDING" | "SENT" | "FAILED";
+export type RecipientRole = "OWNER" | "PROXY" | "COUNCIL" | "ADMINISTRATOR" | "ACCOUNTANT";
+export const PHYSICAL_NOTICE_METHODS = ["PERSONAL", "MAILBOX", "RECEPTION", "POSTED_NOTICE"] as const;
+export type PhysicalNoticeMethod = (typeof PHYSICAL_NOTICE_METHODS)[number];
+export type SubmissionKind = "DEFENSE" | "APPEAL";
+export type CouncilDecisionStage = "DEFENSE" | "NO_DEFENSE" | "APPEAL";
+export type CouncilDecision = "IMPOSE" | "NOT_IMPOSE" | "DISMISS_APPEAL" | "GRANT_APPEAL";
+export type JudicialRulingOutcome = "CONFIRMS" | "ANNULS";
+
+export interface CaseTimer {
+  label: string;
+  deadline: string;
+  businessDaysLeft: number;
+  nextStatus: SanctionProcessStatus;
+}
+
+export interface CaseDelivery {
+  id: string;
+  message: string;
+  recipientRole: RecipientRole;
+  recipientName: string;
+  recipientEmail: string;
+  status: DeliveryStatus;
+  failureReason: string | null;
+  deliveredAt: string | null;
+  createdAt: string;
+}
+
+export interface CaseDocument {
+  id: string;
+  kind: SanctionDocumentKind;
+  title: string;
+  fileName: string;
+  issuedOn: string;
+  url: string;
+  createdAt: string;
+  deliveries: CaseDelivery[];
+  physicalNotices: {
+    id: string;
+    notifiedOn: string;
+    method: PhysicalNoticeMethod;
+    receivedBy: string | null;
+    attachmentId: string;
+  }[];
+  notifiedOn: string | null;
+}
+
+export interface CaseAttachment {
+  id: string;
+  origin: AttachmentOrigin;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  createdAt: string;
+  url: string;
+}
+
+export interface CaseDecision {
+  id: string;
+  stage: CouncilDecisionStage;
+  decision: CouncilDecision;
+  minutesNumber: string | null;
+  sessionDate: string | null;
+  finalComment: string | null;
+  notes: string | null;
+  decidedAt: string;
+}
+
+/** Expediente completo (detalle de la zona del conjunto). */
+export interface SanctionCase {
+  process: {
+    id: string;
+    code: string;
+    type: SanctionProcessType;
+    status: SanctionProcessStatus;
+    propertyId: string;
+    createdAt: string;
+  };
+  caseFile: {
+    reason: string;
+    ownerNames: string;
+    owners: { membershipId: string; name: string; email: string | null }[];
+    unitLocation: string;
+    assemblyId: string | null;
+    assemblyDate: string | null;
+    terms: {
+      defenseTermDays: number;
+      appealTermDays: number;
+      councilResponseDays: number;
+      judicialMarginDays: number;
+    };
+    summonsNotifiedOn: string | null;
+    defenseDeadline: string | null;
+    councilDefenseResponseDeadline: string | null;
+    resolutionNumber: string | null;
+    resolutionIssuedOn: string | null;
+    resolutionNotifiedOn: string | null;
+    appealDeadline: string | null;
+    judicialDeadline: string | null;
+    accountingChargeOn: string | null;
+    appealFiledOn: string | null;
+    councilResponseDeadline: string | null;
+    appealOutcome: string | null;
+    accountingVoucher: string | null;
+  };
+  assessment: {
+    amount: number;
+    equivalence: string;
+    basis: string;
+    breakdown: { occurrence: number; precedents: { code: string }[] };
+  } | null;
+  timer: CaseTimer | null;
+  availableActions: string[];
+  documents: CaseDocument[];
+  submissions: { kind: SubmissionKind; statement: string; submittedAt: string }[];
+  attachments: CaseAttachment[];
+  decisions: CaseDecision[];
+  judicialRuling: { outcome: JudicialRulingOutcome; attachmentId: string; createdAt: string } | null;
+  history: {
+    fromStatus: SanctionProcessStatus;
+    toStatus: SanctionProcessStatus;
+    action: string;
+    actorUserId: string | null;
+    reason: string | null;
+    createdAt: string;
+  }[];
+  audit: { id: string; action: string; actorUserId: string | null; createdAt: string }[];
+}
+
+export interface UploadTarget {
+  id: string;
+  uploadUrl: string;
+  contentType: string;
+}
+
+export interface CaseActionResult {
+  processId: string;
+  status: SanctionProcessStatus;
+}
+
+export const BULK_CASE_ACTIONS = [
+  "NO_DEFENSE_RESOLUTION",
+  "JUDICIAL_NOT_FILED",
+  "ACCOUNTING_CHARGED",
+  "PAYMENT_PENDING",
+] as const;
+export type BulkCaseAction = (typeof BULK_CASE_ACTIONS)[number];
+
+export interface BulkItemResult {
+  processId: string;
+  ok: boolean;
+  status?: SanctionProcessStatus;
+  error?: string;
+}
+
+/** Consulta pública del expediente (enlace del correo, sin login). */
+export interface PublicForm {
+  kind: SubmissionKind;
+  open: boolean;
+  until: string | null;
+  submittedAt: string | null;
+}
+
+export interface PublicCase {
+  tenant: { name: string; logoUrl: string | null };
+  processCode: string;
+  type: SanctionProcessType;
+  unitLocation: string;
+  ownerNames: string;
+  reason: string;
+  status: SanctionProcessStatus;
+  sanction: { amount: number; equivalence: string } | null;
+  dates: {
+    summonsNotifiedOn: string | null;
+    defenseDeadline: string | null;
+    resolutionNumber: string | null;
+    resolutionNotifiedOn: string | null;
+    appealDeadline: string | null;
+    judicialDeadline: string | null;
+    accountingChargeOn: string | null;
+  };
+  history: { status: SanctionProcessStatus; at: string }[];
+  documents: { id: string; kind: SanctionDocumentKind; title: string; issuedOn: string; url: string }[];
+  defenseForm: PublicForm;
+  appealForm: PublicForm;
+}
+
+export type DefenseStage = "DEFENSE" | "APPEAL";
+export type DefenseOutcome = "RECOMMEND_SANCTION" | "NOT_RECOMMEND_SANCTION" | "INCONCLUSIVE";
+
+/** Concepto sugerido por la asistencia IA (analista de descargos). */
+export interface DefenseAnalysis {
+  id: string;
+  stage: DefenseStage;
+  status: "RUNNING" | "COMPLETED" | "FAILED";
+  outcome: DefenseOutcome | null;
+  failureReason: string | null;
+  requestedAt: string;
+  analysis: string | null;
+  currentComment: string | null;
+  citations?: { documentLabel: string; documentName: string; quote: string }[];
+}
