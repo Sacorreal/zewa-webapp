@@ -7,6 +7,7 @@ import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes"
 import {
   PROPERTY_STATUS_LABELS,
   formatCoefficient,
+  formatMonthlyFee,
 } from "../content/property-labels";
 import { formatUnitLocation } from "@/domains/property-structure/content/unit-location";
 import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
@@ -40,10 +41,15 @@ export function PropertyDetail({ property, scheme }: { property: PropertyDetailD
         actions={<PropertyFormDialog property={property} label={label} />}
       />
 
-      <section className="grid gap-5 rounded-card border border-line bg-white p-5 shadow-card sm:grid-cols-3 sm:p-6">
+      <section className="grid gap-5 rounded-card border border-line bg-white p-5 shadow-card sm:grid-cols-2 sm:p-6 xl:grid-cols-4">
         <Fact label="Coeficiente">
           <span className="font-heading text-xl font-bold text-navy tabular-nums">
             {formatCoefficient(property.coefficient)}
+          </span>
+        </Fact>
+        <Fact label="Expensa común">
+          <span className="font-heading text-xl font-bold text-navy tabular-nums">
+            {formatMonthlyFee(property.monthlyFee)}
           </span>
         </Fact>
         <Fact label="Estado del censo">

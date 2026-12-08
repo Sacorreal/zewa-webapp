@@ -22,7 +22,7 @@ export default function PropertiesPage({ searchParams }: PageProps<"/conjunto/pe
     <>
       <SectionHeader
         title="Inmuebles"
-        description="Unidades privadas y coeficientes de copropiedad: la base del censo y de los procesos de la asamblea."
+        description="Unidades privadas, coeficientes de copropiedad y expensas comunes: la base del censo y de los procesos sancionatorios."
         actions={
           <Suspense>
             <PropertiesToolbarLoader />

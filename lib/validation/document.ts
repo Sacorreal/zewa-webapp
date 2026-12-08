@@ -1,11 +1,17 @@
 import { z } from "zod";
-import { isPdfFile } from "./pdf";
+import { isMarkdownFile, MARKDOWN_ACCEPT_ATTRIBUTE } from "./markdown";
+import { isPdfFile, PDF_ACCEPT_ATTRIBUTE } from "./pdf";
 
-/** Límites de zewa-api para documentos de contexto (solo PDF). */
+/** Límites de zewa-api para documentos de contexto (PDF o Markdown). */
 export const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
 export const DOCUMENTS_TOTAL_MAX_BYTES = 50 * 1024 * 1024;
 export const MAX_DOCUMENTS_PER_UPLOAD = 10;
 export const DOCUMENT_NAME_MAX_LENGTH = 150;
+
+export const CONTEXT_DOCUMENT_ACCEPT_ATTRIBUTE = `${PDF_ACCEPT_ATTRIBUTE},${MARKDOWN_ACCEPT_ATTRIBUTE}`;
+export const CONTEXT_DOCUMENT_FORMATS_LABEL = "PDF o Markdown (.md)";
+
+const isContextDocumentFile = (file: File): boolean => isPdfFile(file) || isMarkdownFile(file);
 
 const documentName = z
   .string()
@@ -20,7 +26,7 @@ const documentFile = z
   .instanceof(File, { message: "Adjunta el documento." })
   .refine((file) => file.size > 0, "El documento está vacío.")
   .refine((file) => file.size <= DOCUMENT_MAX_BYTES, "El documento no puede superar 20 MB.")
-  .refine(isPdfFile, "El documento debe ser un PDF.");
+  .refine(isContextDocumentFile, `El documento debe ser ${CONTEXT_DOCUMENT_FORMATS_LABEL}.`);
 
 /** Un documento con el nombre que le da quien lo carga. */
 export const namedDocumentSchema = z.object({ name: documentName, file: documentFile });

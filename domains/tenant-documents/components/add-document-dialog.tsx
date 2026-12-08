@@ -3,12 +3,13 @@
 import { FilePlus2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CONTEXT_DOCUMENT_FORMATS_LABEL } from "@/lib/validation/document";
 import { useAddDocument } from "../hooks/use-tenant-document-mutations.hooks";
 import type { AddDocumentAction } from "../types/tenant-document.types";
 import { addDocumentSchema } from "../validations/tenant-document.schema";
 import { DocumentFormDialog } from "./document-form-dialog";
 
-/** Agrega un documento de contexto (PDF) con su nombre. */
+/** Agrega un documento de contexto (PDF o Markdown) con su nombre. */
 export function AddDocumentDialog({
   action,
   description,
@@ -31,7 +32,7 @@ export function AddDocumentDialog({
         title="Agregar documento"
         description={description}
         submitLabel="Agregar documento"
-        fileHint="Solo PDF, hasta 20 MB."
+        fileHint={`${CONTEXT_DOCUMENT_FORMATS_LABEL}, hasta 20 MB.`}
         filePlaceholder="Selecciona el archivo"
         schema={addDocumentSchema}
         mutation={add}

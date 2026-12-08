@@ -7,14 +7,15 @@ import { propertyCsvColumns } from "../content/property-import";
 import { importProperties } from "../services/properties.actions";
 
 /**
- * Carga masiva de coeficientes. Los inmuebles (unidades de la estructura) los crea la
+ * Carga masiva de la expensa común (el coeficiente se registra en la ficha
+ * de cada inmueble). Los inmuebles (unidades de la estructura) los crea la
  * estructura del conjunto que registra ZEWA; aquí no se crean ni se retiran.
  */
 export function PropertiesToolbar({ scheme }: { scheme: UnitLocationScheme }) {
   return (
     <CsvImportDialog
-      title="Cargar coeficientes"
-      description="Registra o actualiza el coeficiente de cada inmueble. Cada unidad debe estar en la estructura del conjunto."
+      title="Cargar expensas comunes"
+      description="Registra o actualiza la expensa común mensual de cada inmueble. Cada unidad debe estar en la estructura del conjunto."
       action={importProperties}
       templateHref={`${TENANT_ROUTES.properties}/plantilla`}
       columns={propertyCsvColumns(scheme)}

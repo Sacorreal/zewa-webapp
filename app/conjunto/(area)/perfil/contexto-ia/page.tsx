@@ -25,7 +25,7 @@ export default function TenantDocumentsPage() {
       <div className="flex flex-col gap-6">
         <SectionHeader
           title="Contexto del conjunto"
-          description="Reglamento de propiedad horizontal, manual de convivencia y demás documentos propios del conjunto que el agente de IA consulta. Solo se aceptan archivos PDF."
+          description="Reglamento de propiedad horizontal, manual de convivencia y demás documentos propios del conjunto que el agente de IA consulta. Se aceptan archivos PDF y Markdown (.md)."
         />
         <Suspense fallback={<DetailSkeleton />}>
           <TenantDocumentsContent />

@@ -6,12 +6,12 @@ import { notifyError } from "@/lib/actions/notify";
 import { unwrapAction } from "@/lib/actions/unwrap-action";
 import { updateProperty } from "../services/properties.actions";
 import type { Property, PropertyOccupancy } from "../types/property.types";
-import type { CoefficientInput } from "../validations/property.schema";
+import type { PropertyValuesInput } from "../validations/property.schema";
 
-export function useUpdateCoefficient(property: Property) {
+export function useUpdatePropertyValues(property: Property) {
   return useMutation({
-    mutationFn: ({ coefficient }: CoefficientInput) => unwrapAction(updateProperty(property.id, { coefficient })),
-    onSuccess: () => toast.success("Coeficiente actualizado."),
+    mutationFn: (values: PropertyValuesInput) => unwrapAction(updateProperty(property.id, values)),
+    onSuccess: () => toast.success("Datos del inmueble actualizados."),
     onError: notifyError,
   });
 }

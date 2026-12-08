@@ -2,15 +2,15 @@ import { unitLocationCsvColumns } from "@/domains/property-structure/content/uni
 import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 import type { CsvColumnHelp } from "@/lib/forms/csv-import";
 
-const COEFFICIENT_COLUMN: CsvColumnHelp = {
-  key: "coeficiente",
+const MONTHLY_FEE_COLUMN: CsvColumnHelp = {
+  key: "expensa_comun",
   required: false,
   description:
-    "Coeficiente de copropiedad en porcentaje (p. ej. 0,8532). Acepta coma decimal; vacío conserva el valor actual.",
+    "Expensa común mensual en pesos, sin decimales (p. ej. 350000 o 350.000). Vacío conserva el valor actual.",
 };
 
-/** Ayuda de la plantilla de coeficientes (la genera zewa-api con las columnas de ubicación del conjunto). */
+/** Ayuda de la plantilla de inmuebles (la genera zewa-api con las columnas de ubicación del conjunto). */
 export const propertyCsvColumns = (scheme: UnitLocationScheme): CsvColumnHelp[] => [
   ...unitLocationCsvColumns(scheme, "tal como está en la estructura del conjunto"),
-  COEFFICIENT_COLUMN,
+  MONTHLY_FEE_COLUMN,
 ];

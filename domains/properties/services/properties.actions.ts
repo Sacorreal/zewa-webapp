@@ -20,7 +20,7 @@ import {
 
 /**
  * Puente BFF de los inmuebles del conjunto; el tenant lo resuelve zewa-api desde la sesión.
- * La ubicación es de la estructura (SUPERADMIN): aquí solo coeficiente y ocupación.
+ * La ubicación es de la estructura (SUPERADMIN): aquí solo coeficiente, expensa común y ocupación.
  */
 
 const PROPERTIES_PATH = "/tenant/properties";

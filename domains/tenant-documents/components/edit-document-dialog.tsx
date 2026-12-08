@@ -1,5 +1,6 @@
 "use client";
 
+import { CONTEXT_DOCUMENT_FORMATS_LABEL } from "@/lib/validation/document";
 import { useUpdateDocument } from "../hooks/use-tenant-document-mutations.hooks";
 import type { ContextDocument, UpdateDocumentAction } from "../types/tenant-document.types";
 import { editDocumentSchema } from "../validations/tenant-document.schema";
@@ -22,7 +23,7 @@ export function EditDocumentDialog({ document, action, onClose }: EditDocumentDi
       title="Editar documento"
       description={`Archivo actual: ${document.fileName}. Si eliges otro, reemplazará al actual como contexto del agente de IA.`}
       submitLabel="Guardar cambios"
-      fileHint="Opcional. Solo PDF, hasta 20 MB."
+      fileHint={`Opcional. ${CONTEXT_DOCUMENT_FORMATS_LABEL}, hasta 20 MB.`}
       filePlaceholder="Conservar el archivo actual"
       initialName={document.name}
       schema={editDocumentSchema}

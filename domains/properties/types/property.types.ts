@@ -22,6 +22,8 @@ export interface Property {
   unit: string;
   /** `null` mientras el administrador no lo registra. */
   coefficient: number | null;
+  /** Expensa común mensual en pesos; `null` mientras el administrador no la registra. */
+  monthlyFee: number | null;
   occupancy: PropertyOccupancy | null;
   status: PropertyStatus;
   owners: number;

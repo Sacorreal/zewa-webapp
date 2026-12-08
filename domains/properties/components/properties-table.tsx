@@ -7,13 +7,14 @@ import { propertyRoute } from "@/domains/tenant-dashboard/content/tenant-routes"
 import {
   PROPERTY_STATUS_LABELS,
   formatCoefficient,
+  formatMonthlyFee,
   occupancyLabel,
 } from "../content/property-labels";
 import { formatUnitLocation } from "@/domains/property-structure/content/unit-location";
 import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 import type { Property } from "../types/property.types";
 
-const COLUMNS = ["Inmueble", "Coeficiente", "Ocupación", "Propietarios", "Arrendatarios", "Estado"] as const;
+const COLUMNS = ["Inmueble", "Coeficiente", "Expensa común", "Ocupación", "Propietarios", "Arrendatarios", "Estado"] as const;
 
 export function PropertiesTable({ properties, scheme }: { properties: Property[]; scheme: UnitLocationScheme }) {
   if (properties.length === 0) {
@@ -39,6 +40,7 @@ export function PropertiesTable({ properties, scheme }: { properties: Property[]
             </Link>
           </TableCell>
           <TableCell className="px-4 tabular-nums">{formatCoefficient(property.coefficient)}</TableCell>
+          <TableCell className="px-4 tabular-nums">{formatMonthlyFee(property.monthlyFee)}</TableCell>
           <TableCell className="px-4 text-ink-soft">{occupancyLabel(property.occupancy)}</TableCell>
           <TableCell className="px-4 tabular-nums">{property.owners}</TableCell>
           <TableCell className="px-4 tabular-nums">{property.lessees}</TableCell>

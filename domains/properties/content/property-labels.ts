@@ -46,3 +46,13 @@ const coefficientFormatter = new Intl.NumberFormat("es-CO", { maximumFractionDig
 /** Coeficiente de copropiedad en porcentaje. */
 export const formatCoefficient = (value: number | null) =>
   value === null ? "Sin registrar" : `${coefficientFormatter.format(value)} %`;
+
+const pesosFormatter = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+});
+
+/** Expensa común mensual en pesos. */
+export const formatMonthlyFee = (value: number | null) =>
+  value === null ? "Sin registrar" : pesosFormatter.format(value);

@@ -4,6 +4,8 @@ import { PROPERTY_OCCUPANCIES, PROPERTY_STATUSES } from "../types/property.types
 
 export const MAX_COEFFICIENT = 100;
 const COEFFICIENT_DECIMALS = 6;
+const MONTHLY_FEE_MAX_DIGITS = 14;
+const MONTHLY_FEE_FORMAT = "La expensa común debe ser un valor en pesos, sin decimales (p. ej. 350.000).";
 const SEARCH_MAX_LENGTH = 100;
 
 const toCoefficient = (value: string | number | null): number | null => {
@@ -29,17 +31,45 @@ const coefficientField = z
       .nullable(),
   );
 
+/** Pesos enteros con separador de miles opcional, como el CSV (`$ 350.000` → 350000); vacío → `null`. */
+const PESOS_PATTERN = /^(\d+|\d{1,3}(\.\d{3})+|\d{1,3}(,\d{3})+)$/;
+const toPesos = (value: string | number | null): number | null => {
+  if (typeof value !== "string") return value;
+  const cleaned = value.replace("$", "").replace(/\s+/g, "");
+  if (cleaned === "") return null;
+  return PESOS_PATTERN.test(cleaned) ? Number(cleaned.replace(/[.,]/g, "")) : Number.NaN;
+};
+
+const monthlyFeeField = z
+  .union([z.string(), z.number(), z.null()])
+  .transform(toPesos)
+  .pipe(
+    z
+      .number({ message: MONTHLY_FEE_FORMAT })
+      .int(MONTHLY_FEE_FORMAT)
+      .positive("La expensa común debe ser mayor que 0.")
+      .max(10 ** MONTHLY_FEE_MAX_DIGITS - 1, "La expensa común es demasiado alta.")
+      .nullable(),
+  );
+
 export const occupancySchema = z.enum(PROPERTY_OCCUPANCIES);
 
-/** Lo que edita el administrador; la ubicación es de la estructura del conjunto. */
-export const coefficientSchema = z.object({ coefficient: coefficientField });
+/** Lo que edita el administrador en la ficha; la ubicación es de la estructura del conjunto. */
+export const propertyValuesSchema = z.object({ coefficient: coefficientField, monthlyFee: monthlyFeeField });
 
 export const updatePropertySchema = z
-  .object({ coefficient: coefficientField.optional(), occupancy: occupancySchema.optional() })
-  .refine((value) => value.coefficient !== undefined || value.occupancy !== undefined, "No hay cambios para guardar.");
+  .object({
+    coefficient: coefficientField.optional(),
+    monthlyFee: monthlyFeeField.optional(),
+    occupancy: occupancySchema.optional(),
+  })
+  .refine(
+    (value) => Object.values(value).some((field) => field !== undefined),
+    "No hay cambios para guardar.",
+  );
 
-export type CoefficientFormValues = z.input<typeof coefficientSchema>;
-export type CoefficientInput = z.output<typeof coefficientSchema>;
+export type PropertyValuesFormValues = z.input<typeof propertyValuesSchema>;
+export type PropertyValuesInput = z.output<typeof propertyValuesSchema>;
 export type UpdatePropertyInput = z.output<typeof updatePropertySchema>;
 
 export const propertyIdSchema = z.uuid();
