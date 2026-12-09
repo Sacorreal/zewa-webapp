@@ -1,7 +1,6 @@
 /** Plazos del cronograma sancionatorio en días hábiles (espejo de zewa-api). */
 export interface SanctionSchedule {
   councilResponseDays: number;
-  judicialMarginDays: number;
   ipaDefenseDays: number;
   pscDefenseDays: number;
   appealDays: number;

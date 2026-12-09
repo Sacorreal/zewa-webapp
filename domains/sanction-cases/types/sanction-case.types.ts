@@ -117,7 +117,6 @@ export interface SanctionCase {
       defenseTermDays: number;
       appealTermDays: number;
       councilResponseDays: number;
-      judicialMarginDays: number;
     };
     summonsNotifiedOn: string | null;
     defenseDeadline: string | null;

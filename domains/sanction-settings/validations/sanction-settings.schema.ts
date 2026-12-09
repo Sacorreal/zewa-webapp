@@ -1,8 +1,7 @@
 import { z } from "zod";
 
-/** Espejo de `SANCTION_SCHEDULE_LIMITS` y `MIN_BUSINESS_DAYS_IN_MONTH` de zewa-api. */
+/** Espejo de `SANCTION_SCHEDULE_LIMITS` de zewa-api. */
 export const SCHEDULE_LIMITS = { min: 1, max: 60 } as const;
-export const MIN_BUSINESS_DAYS_IN_MONTH = 18;
 
 const days = z.coerce
   .number({ message: "Escribe un número de días." })
@@ -10,19 +9,13 @@ const days = z.coerce
   .min(SCHEDULE_LIMITS.min, `Mínimo ${SCHEDULE_LIMITS.min} día.`)
   .max(SCHEDULE_LIMITS.max, `Máximo ${SCHEDULE_LIMITS.max} días.`);
 
-export const sanctionScheduleSchema = z
-  .object({
-    councilResponseDays: days,
-    judicialMarginDays: days,
-    ipaDefenseDays: days,
-    pscDefenseDays: days,
-    appealDays: days,
-    committeeConciliationDays: days,
-  })
-  .refine(({ appealDays, judicialMarginDays }) => appealDays + judicialMarginDays < MIN_BUSINESS_DAYS_IN_MONTH, {
-    path: ["judicialMarginDays"],
-    message: `La reposición más el margen judicial deben sumar menos de ${MIN_BUSINESS_DAYS_IN_MONTH} días hábiles (un mes tiene como mínimo ${MIN_BUSINESS_DAYS_IN_MONTH}).`,
-  });
+export const sanctionScheduleSchema = z.object({
+  councilResponseDays: days,
+  ipaDefenseDays: days,
+  pscDefenseDays: days,
+  appealDays: days,
+  committeeConciliationDays: days,
+});
 export type SanctionScheduleInput = z.input<typeof sanctionScheduleSchema>;
 export type SanctionScheduleOutput = z.output<typeof sanctionScheduleSchema>;
 
