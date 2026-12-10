@@ -10,16 +10,26 @@ import { sanctionRoute, TENANT_ROUTES } from "@/domains/tenant-dashboard/content
 import { formatCalendarDate, formatDateTime } from "@/lib/format";
 import { OFFENDER_CAPACITY_LABELS } from "../content/psc-labels";
 import type { PscCase } from "../types/psc-case.types";
+import { type ClassificationPermissions, PscClassificationPanel } from "./classification/psc-classification-panel";
 import { PscCaseActions } from "./psc-case-actions";
 import { PscEvidencePanel } from "./psc-evidence-panel";
 import { PscUnitSummary } from "./psc-unit-summary";
 
 /**
- * Ficha del proceso de convivencia en REGISTRO (o ANULADO): el hecho, los
- * responsables calculados, las pruebas y el historial. Quien no puede abrir
- * procesos (p. ej. el Consejo) la ve en solo lectura.
+ * Ficha del proceso de convivencia en REGISTRO, CLASIFICADO o ANULADO: el
+ * hecho, los responsables calculados, las pruebas, la clasificación y el
+ * historial. Quien no puede abrir procesos (p. ej. el Consejo) ve el hecho en
+ * solo lectura; la clasificación la confirma o descarta el Consejo.
  */
-export function PscCaseDetail({ sanctionCase, canManage }: { sanctionCase: PscCase; canManage: boolean }) {
+export function PscCaseDetail({
+  sanctionCase,
+  canManage,
+  classification,
+}: {
+  sanctionCase: PscCase;
+  canManage: boolean;
+  classification: ClassificationPermissions;
+}) {
   const { process, incident } = sanctionCase;
   const editable = canManage && sanctionCase.editable;
   return (
@@ -81,6 +91,9 @@ export function PscCaseDetail({ sanctionCase, canManage }: { sanctionCase: PscCa
       </section>
 
       <PscEvidencePanel processId={process.id} evidence={sanctionCase.evidence} editable={editable} />
+      {process.status !== "VOIDED" && (
+        <PscClassificationPanel sanctionCase={sanctionCase} permissions={classification} />
+      )}
       <CaseTimeline sanctionCase={sanctionCase} />
     </>
   );

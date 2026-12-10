@@ -27,6 +27,7 @@ export const SANCTION_STATUS_LABELS: Record<SanctionProcessStatus, Labeled> = {
   OPEN: { label: "En trámite", tone: "warning" },
   CLOSED: { label: "Cerrado", tone: "success" },
   REGISTERED: { label: "Registro", tone: "warning" },
+  CLASSIFIED: { label: "Clasificado", tone: "warning" },
   VOIDED: { label: "Anulado", tone: "neutral" },
   PENDING_NOTIFICATION: { label: "Pendiente de notificación", tone: "warning" },
   AWAITING_DEFENSE: { label: "En término de descargos", tone: "warning" },

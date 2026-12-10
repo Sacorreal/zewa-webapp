@@ -25,18 +25,26 @@ export default function SanctionProcessPage({
 
 async function SanctionProcessContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { tenant } = await requireTenantCapability(...VIEW_OR_MANAGE.sanctions, CAPABILITY.SanctionsPscOpen);
+  const { tenant } = await requireTenantCapability(
+    ...VIEW_OR_MANAGE.sanctions,
+    CAPABILITY.SanctionsPscOpen,
+    CAPABILITY.FineClassificationConfirm,
+  );
   const sanctionCase = await getSanctionCase(id);
   if (sanctionCase) return <SanctionCaseDetail sanctionCase={sanctionCase} capabilities={tenant.capabilities} />;
   const process = await getSanctionProcess(id);
   if (!process) notFound();
-  // Convivencia en REGISTRO o ANULADO: la ficha del hecho, aún sin expediente del motor.
+  // Convivencia en REGISTRO, CLASIFICADO o ANULADO: la ficha del hecho, aún sin expediente del motor.
   const pscCase = process.type === "PSC" ? await getPscCase(id) : null;
   if (pscCase) {
     return (
       <PscCaseDetail
         sanctionCase={pscCase}
         canManage={hasCapability(tenant.capabilities, CAPABILITY.SanctionsPscOpen)}
+        classification={{
+          canRequest: hasCapability(tenant.capabilities, CAPABILITY.FineClassificationManage),
+          canConfirm: hasCapability(tenant.capabilities, CAPABILITY.FineClassificationConfirm),
+        }}
       />
     );
   }

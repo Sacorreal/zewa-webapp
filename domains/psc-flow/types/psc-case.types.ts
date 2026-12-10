@@ -1,5 +1,6 @@
 import type { SanctionProcessStatus, SanctionProcessType } from "@/domains/sanction-processes/types/sanction-process.types";
 import type { CouncilAuthorityBasis } from "@/domains/sanction-settings/types/sanction-settings.types";
+import type { ClassificationConfirmation } from "./psc-classification.types";
 
 /** Catálogos del registro del hecho PSC (espejo de zewa-api, `psc-incident.ts`). */
 export const INCIDENT_TIME_KINDS = ["EXACT", "RANGE", "UNKNOWN"] as const;
@@ -78,7 +79,16 @@ export interface PscIncident {
   updatedAt: string;
 }
 
-/** `GET /tenant/psc-cases/:processId`: ficha del hecho en REGISTRO o ANULADO. */
+/** Acto expedido en la ficha (hoy, el auto de apertura). */
+export interface PscCaseDocument {
+  id: string;
+  kind: string;
+  title: string;
+  issuedOn: string;
+  url: string;
+}
+
+/** `GET /tenant/psc-cases/:processId`: ficha del hecho en REGISTRO, CLASIFICADO o ANULADO. */
 export interface PscCase {
   process: {
     id: string;
@@ -94,6 +104,9 @@ export interface PscCase {
   incident: PscIncident;
   respondents: PscRespondents;
   evidence: PscEvidence[];
+  /** Conducta confirmada por el Consejo; `null` mientras está en REGISTRO. */
+  classification: ClassificationConfirmation | null;
+  documents: PscCaseDocument[];
   history: {
     fromStatus: SanctionProcessStatus;
     toStatus: SanctionProcessStatus;
