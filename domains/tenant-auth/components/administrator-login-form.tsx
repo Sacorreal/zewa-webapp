@@ -1,12 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { FormAlert } from "@/components/shared/form-alert";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
+import { NitInput } from "@/components/shared/nit-input";
 import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useResetOnHide } from "@/lib/hooks/use-reset-on-hide";
 import { useAdministratorLogin } from "../hooks/use-tenant-auth.hooks";
 import {
@@ -15,16 +15,18 @@ import {
 } from "../validations/administrator-login.schema";
 import { ForgotPasswordLink } from "./forgot-password-link";
 
-const NIT_HINT = "Con o sin dígito de verificación, p. ej. 900.123.456-8.";
-
 export function AdministratorLoginForm() {
   const login = useAdministratorLogin();
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<AdministratorLoginInput>({ resolver: zodResolver(administratorLoginSchema) });
+  } = useForm<AdministratorLoginInput>({
+    resolver: zodResolver(administratorLoginSchema),
+    defaultValues: { nit: "", password: "" },
+  });
 
   useResetOnHide(() => {
     reset();
@@ -41,14 +43,22 @@ export function AdministratorLoginForm() {
     >
       <FormAlert message={login.error?.message} />
 
-      <FormField id="nit" label="NIT del conjunto" error={errors.nit?.message} hint={NIT_HINT}>
-        <Input
-          {...fieldA11y("nit", errors.nit?.message, NIT_HINT)}
-          autoComplete="username"
-          autoFocus
-          {...register("nit")}
-        />
-      </FormField>
+      <Controller
+        control={control}
+        name="nit"
+        render={({ field, fieldState }) => (
+          <NitInput
+            id="nit"
+            label="NIT del conjunto"
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+            autoComplete="username"
+            autoFocus
+          />
+        )}
+      />
 
       <FormField id="admin-password" label="Contraseña" error={errors.password?.message}>
         <PasswordInput

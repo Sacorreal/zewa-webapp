@@ -11,21 +11,27 @@ interface FormFieldProps {
 
 /** Etiqueta, control, ayuda y error accesible (el control usa `aria-describedby={id}-message`). */
 export function FormField({ id, label, error, hint, children }: FormFieldProps) {
-  const message = error ?? hint;
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       {children}
-      {message && (
-        <p
-          id={`${id}-message`}
-          role={error ? "alert" : undefined}
-          className={error ? "text-xs text-destructive" : "text-xs text-ink-soft"}
-        >
-          {message}
-        </p>
-      )}
+      <FieldMessage id={id} error={error} hint={hint} />
     </div>
+  );
+}
+
+/** Error (con `role="alert"`) o, si no hay, la ayuda del control `id`. */
+export function FieldMessage({ id, error, hint }: { id: string; error?: string; hint?: string }) {
+  const message = error ?? hint;
+  if (!message) return null;
+  return (
+    <p
+      id={`${id}-message`}
+      role={error ? "alert" : undefined}
+      className={error ? "text-xs text-destructive" : "text-xs text-ink-soft"}
+    >
+      {message}
+    </p>
   );
 }
 

@@ -1,7 +1,8 @@
 "use client";
 
-import type { FieldErrors, Path, UseFormRegister } from "react-hook-form";
+import { type Control, Controller, type FieldErrors, type Path, type UseFormRegister } from "react-hook-form";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
+import { NitInput } from "@/components/shared/nit-input";
 import { Input } from "@/components/ui/input";
 import { TENANT_CODE_MAX_LENGTH } from "@/lib/validation/tenant-code";
 import { CLIENT_NAME_MAX_LENGTH } from "../../validations/client.schema";
@@ -14,16 +15,17 @@ interface IdentityValues {
 
 interface ClientIdentityFieldsProps<T extends IdentityValues> {
   register: UseFormRegister<T>;
+  control: Control<T>;
   errors: FieldErrors<IdentityValues>;
 }
 
-const TAX_ID_HINT = "Con o sin dígito de verificación. Ej.: 900.123.456-8";
 const CODE_HINT =
   "De 2 a 10 letras o números. Encabeza el código de los procesos sancionatorios (NDP-PSC-…).";
 
 /** Nombre, NIT y sigla del conjunto: comunes a la creación y la edición. */
 export function ClientIdentityFields<T extends IdentityValues>({
   register,
+  control,
   errors,
 }: ClientIdentityFieldsProps<T>) {
   return (
@@ -36,13 +38,20 @@ export function ClientIdentityFields<T extends IdentityValues>({
           {...register("name" as Path<T>)}
         />
       </FormField>
-      <FormField id="taxId" label="NIT" error={errors.taxId?.message} hint={TAX_ID_HINT}>
-        <Input
-          {...fieldA11y("taxId", errors.taxId?.message, TAX_ID_HINT)}
-          inputMode="numeric"
-          {...register("taxId" as Path<T>)}
-        />
-      </FormField>
+      <Controller
+        control={control}
+        name={"taxId" as Path<T>}
+        render={({ field }) => (
+          <NitInput
+            id="taxId"
+            label="NIT"
+            value={field.value as string}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={errors.taxId?.message}
+          />
+        )}
+      />
       <FormField id="code" label="Sigla (NDP)" error={errors.code?.message} hint={CODE_HINT}>
         <Input
           {...fieldA11y("code", errors.code?.message, CODE_HINT)}

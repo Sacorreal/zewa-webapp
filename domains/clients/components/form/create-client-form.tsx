@@ -81,7 +81,7 @@ export function CreateClientForm() {
       <FormAlert message={createClient.error?.message} />
 
       <FormSection title="Datos del conjunto">
-        <ClientIdentityFields register={register} errors={errors} />
+        <ClientIdentityFields register={register} control={control} errors={errors} />
         <Controller
           control={control}
           name="logo"

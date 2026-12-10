@@ -1,11 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { FormAlert } from "@/components/shared/form-alert";
-import { FormField, fieldA11y } from "@/components/shared/form-field";
+import { NitInput } from "@/components/shared/nit-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAdministratorResetRequest } from "../hooks/use-password-recovery.hooks";
 import {
   type AdministratorResetRequestInput,
@@ -15,16 +14,12 @@ import { BackToLoginLink } from "./back-to-login-link";
 import { RecoveryRequestSent } from "./recovery-request-sent";
 
 const MODE = "administrador";
-const NIT_HINT = "Con o sin dígito de verificación, p. ej. 900.123.456-8.";
 
 export function AdministratorRecoveryForm() {
   const request = useAdministratorResetRequest();
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<AdministratorResetRequestInput>({
+  const { control, handleSubmit } = useForm<AdministratorResetRequestInput>({
     resolver: zodResolver(administratorResetRequestSchema),
+    defaultValues: { nit: "" },
   });
 
   if (request.data) return <RecoveryRequestSent message={request.data} mode={MODE} />;
@@ -37,14 +32,22 @@ export function AdministratorRecoveryForm() {
     >
       <FormAlert message={request.error?.message} />
 
-      <FormField id="recovery-nit" label="NIT del conjunto" error={errors.nit?.message} hint={NIT_HINT}>
-        <Input
-          {...fieldA11y("recovery-nit", errors.nit?.message, NIT_HINT)}
-          autoComplete="username"
-          autoFocus
-          {...register("nit")}
-        />
-      </FormField>
+      <Controller
+        control={control}
+        name="nit"
+        render={({ field, fieldState }) => (
+          <NitInput
+            id="recovery-nit"
+            label="NIT del conjunto"
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+            autoComplete="username"
+            autoFocus
+          />
+        )}
+      />
 
       <Button type="submit" size="lg" disabled={request.isPending}>
         {request.isPending ? "Enviando…" : "Enviar enlace"}

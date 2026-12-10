@@ -53,7 +53,7 @@ export function EditClientForm({ client, hasUnits }: EditClientFormProps) {
       <FormAlert message={updateClient.error?.message} />
 
       <FormSection title="Datos del conjunto">
-        <ClientIdentityFields register={register} errors={errors} />
+        <ClientIdentityFields register={register} control={control} errors={errors} />
         <Controller
           control={control}
           name="logo"
