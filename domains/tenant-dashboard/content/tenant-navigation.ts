@@ -55,7 +55,11 @@ const TENANT_NAV: readonly GuardedNavSection[] = [
         href: TENANT_ROUTES.sanctionNumbering,
         label: "Configuración",
         icon: Hash,
-        requires: [CAPABILITY.SanctionNumberingManage, CAPABILITY.SanctionSettingsManage],
+        requires: [
+          CAPABILITY.SanctionNumberingManage,
+          CAPABILITY.SanctionSettingsManage,
+          ...VIEW_OR_MANAGE.fineSchedule,
+        ],
       },
     ],
   },

@@ -50,7 +50,15 @@ export const VIEW_OR_MANAGE = {
   council: [CAPABILITY.CouncilView, CAPABILITY.CouncilManage],
   sanctions: [CAPABILITY.SanctionsView, CAPABILITY.SanctionsManage],
   members: [CAPABILITY.MembersView, CAPABILITY.MembersManage, CAPABILITY.RolesAssign],
+  fineSchedule: [CAPABILITY.FinesView, CAPABILITY.FineScheduleManage],
 } as const satisfies Record<string, readonly CapabilityKey[]>;
+
+/** Pestaña «General» de la configuración sancionatoria: numeración, valor IPA y cronograma. */
+export const SANCTION_SETTINGS_CAPABILITIES = [
+  CAPABILITY.SanctionsView,
+  CAPABILITY.SanctionNumberingManage,
+  CAPABILITY.SanctionSettingsManage,
+] as const;
 
 /** Quien puede iniciar procesos sancionatorios (IPA hoy; PSC con su flujo). */
 export const OPEN_SANCTION_CAPABILITIES = [CAPABILITY.SanctionsIpaOpen, CAPABILITY.SanctionsManage] as const;

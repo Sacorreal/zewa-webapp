@@ -1,11 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
 import { IPA_FINE_UNIT_LABELS, ipaFineWording } from "../content/sanction-settings-labels";
 import { useUpdateIpaFineSetting } from "../hooks/use-sanction-settings.hooks";
 import type { IpaFineSettingView, IpaFineUnit } from "../types/sanction-settings.types";
@@ -52,6 +54,13 @@ export function IpaFineSettingForm({ view, canManage }: { view: IpaFineSettingVi
           {view.setting
             ? `Vigente: ${ipaFineWording(view.setting)}.`
             : "Sin configurar: sin este valor ni tabla de tasación confirmada, los procesos IPA no se pueden tasar."}
+        </p>
+        <p className="mt-1 text-xs text-ink-soft">
+          Es el valor de respaldo: si hay una{" "}
+          <Link href={TENANT_ROUTES.fineSchedule} className="font-medium text-petrol hover:underline">
+            tabla de tasación
+          </Link>{" "}
+          confirmada para la asamblea o el conjunto, se usa su regla IPA.
         </p>
       </header>
       <fieldset className="flex flex-col gap-2" disabled={!canManage}>

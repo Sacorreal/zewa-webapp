@@ -6,6 +6,7 @@ export const TENANT_ROUTES = {
   sanctions: "/conjunto/procesos-sancionatorios",
   newSanction: "/conjunto/procesos-sancionatorios/nuevo",
   sanctionNumbering: "/conjunto/procesos-sancionatorios/configuracion",
+  fineSchedule: "/conjunto/procesos-sancionatorios/configuracion/tabla-tasacion",
   council: "/conjunto/consejo",
   councilHistory: "/conjunto/consejo/historial",
   members: "/conjunto/roles",
@@ -30,3 +31,27 @@ export const memberRoute = (membershipId: string) => `${TENANT_ROUTES.members}/$
 
 /** Listado IPA en borrador o confirmado (apertura por asamblea). */
 export const ipaBatchRoute = (batchId: string) => `${sanctionFlowRoute("ipa")}/${batchId}`;
+
+const withQuery = (path: string, query: Record<string, string | null | undefined>) => {
+  const params = new URLSearchParams(
+    Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1])),
+  ).toString();
+  return params ? `${path}?${params}` : path;
+};
+
+/** Tabla de tasación del conjunto o, con `assemblyId`, la de una asamblea. */
+export const fineScheduleRoute = (assemblyId?: string | null) =>
+  withQuery(TENANT_ROUTES.fineSchedule, { asamblea: assemblyId });
+
+export const fineProposalRoute = (proposalId: string) => `${TENANT_ROUTES.fineSchedule}/propuestas/${proposalId}`;
+
+export const fineScheduleVersionRoute = (scheduleId: string) =>
+  `${TENANT_ROUTES.fineSchedule}/versiones/${scheduleId}`;
+
+/** Confirmación de una versión nueva: desde una propuesta, desde una versión o desde cero. */
+export const fineScheduleEditorRoute = (from: { proposalId?: string; versionId?: string; assemblyId?: string | null }) =>
+  withQuery(`${TENANT_ROUTES.fineSchedule}/confirmar`, {
+    propuesta: from.proposalId,
+    version: from.versionId,
+    asamblea: from.assemblyId,
+  });

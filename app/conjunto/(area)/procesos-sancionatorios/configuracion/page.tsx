@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/layout/page-header";
 import { DetailSkeleton } from "@/components/layout/detail-skeleton";
 import { MissingTenantCodeNotice } from "@/domains/sanction-processes/components/missing-tenant-code-notice";
 import { SanctionNumberingForm } from "@/domains/sanction-processes/components/sanction-numbering-form";
@@ -9,7 +9,8 @@ import { IpaFineSettingForm } from "@/domains/sanction-settings/components/ipa-f
 import { SanctionScheduleSummary } from "@/domains/sanction-settings/components/sanction-schedule-form";
 import { getIpaFineSetting, getSanctionSchedule } from "@/domains/sanction-settings/services/sanction-settings.actions";
 import { SectionHeader } from "@/components/layout/section-header";
-import { CAPABILITY, hasCapability } from "@/lib/auth/capabilities";
+import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
+import { CAPABILITY, hasCapability, SANCTION_SETTINGS_CAPABILITIES, VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
 import { requireTenantCapability } from "@/lib/auth/tenant-session.server";
 
 export const metadata: Metadata = { title: "Configuración de procesos sancionatorios" };
@@ -17,11 +18,6 @@ export const metadata: Metadata = { title: "Configuración de procesos sancionat
 export default function SanctionNumberingPage() {
   return (
     <>
-      <PageHeader
-        eyebrow="Procesos sancionatorios"
-        title="Configuración"
-        description="Numeración, valor de la sanción IPA y cronograma de los procesos sancionatorios."
-      />
       <Suspense>
         <MissingTenantCodeNotice />
       </Suspense>
@@ -33,11 +29,9 @@ export default function SanctionNumberingPage() {
 }
 
 async function SanctionNumberingContent() {
-  const { tenant } = await requireTenantCapability(
-    CAPABILITY.SanctionsView,
-    CAPABILITY.SanctionNumberingManage,
-    CAPABILITY.SanctionSettingsManage,
-  );
+  const { tenant } = await requireTenantCapability(...SANCTION_SETTINGS_CAPABILITIES, ...VIEW_OR_MANAGE.fineSchedule);
+  // Quien solo consulta la tabla de tasación entra directo a su pestaña.
+  if (!hasCapability(tenant.capabilities, ...SANCTION_SETTINGS_CAPABILITIES)) redirect(TENANT_ROUTES.fineSchedule);
   const canNumber = hasCapability(tenant.capabilities, CAPABILITY.SanctionNumberingManage);
   const [numbering, ipaFine, schedule] = await Promise.all([
     canNumber ? getSanctionNumbering() : Promise.resolve([]),
