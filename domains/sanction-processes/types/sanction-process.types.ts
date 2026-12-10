@@ -8,6 +8,8 @@ export type SanctionProcessType = (typeof SANCTION_PROCESS_TYPES)[number];
 export const SANCTION_PROCESS_STATUSES = [
   "OPEN",
   "CLOSED",
+  "REGISTERED",
+  "VOIDED",
   "PENDING_NOTIFICATION",
   "AWAITING_DEFENSE",
   "DEFENSE_REVIEW",

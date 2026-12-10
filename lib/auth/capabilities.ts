@@ -21,6 +21,7 @@ export const CAPABILITY = {
   SanctionNumberingManage: "sanctions.numbering.manage",
   SanctionSettingsManage: "sanctions.settings.manage",
   SanctionsIpaOpen: "sanctions.ipa.open",
+  SanctionsPscOpen: "sanctions.psc.open",
   SanctionsCouncilDecide: "sanctions.council.decide",
   SanctionNoticesManage: "sanctions.notices.manage",
   SanctionAccountingCharge: "sanctions.accounting.charge",
@@ -60,8 +61,12 @@ export const SANCTION_SETTINGS_CAPABILITIES = [
   CAPABILITY.SanctionSettingsManage,
 ] as const;
 
-/** Quien puede iniciar procesos sancionatorios (IPA hoy; PSC con su flujo). */
-export const OPEN_SANCTION_CAPABILITIES = [CAPABILITY.SanctionsIpaOpen, CAPABILITY.SanctionsManage] as const;
+/** Quien puede iniciar procesos sancionatorios (IPA o PSC). */
+export const OPEN_SANCTION_CAPABILITIES = [
+  CAPABILITY.SanctionsIpaOpen,
+  CAPABILITY.SanctionsPscOpen,
+  CAPABILITY.SanctionsManage,
+] as const;
 
 /** Verdadero si tiene al menos una de las capacidades pedidas. */
 export function hasCapability(granted: readonly string[], ...required: readonly CapabilityKey[]): boolean {

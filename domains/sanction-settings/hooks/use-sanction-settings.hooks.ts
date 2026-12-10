@@ -5,9 +5,13 @@ import { toast } from "sonner";
 import type { ActionResult } from "@/lib/actions/action-result";
 import { notifyError } from "@/lib/actions/notify";
 import { unwrapAction } from "@/lib/actions/unwrap-action";
-import { updateIpaFineSetting } from "../services/sanction-settings.actions";
+import { updateCouncilAuthority, updateIpaFineSetting } from "../services/sanction-settings.actions";
 import type { SanctionScheduleView } from "../types/sanction-settings.types";
-import type { IpaFineSettingOutput, SanctionScheduleOutput } from "../validations/sanction-settings.schema";
+import type {
+  CouncilAuthorityOutput,
+  IpaFineSettingOutput,
+  SanctionScheduleOutput,
+} from "../validations/sanction-settings.schema";
 
 export function useUpdateIpaFineSetting() {
   return useMutation({
@@ -23,6 +27,14 @@ export function useUpdateSanctionSchedule(
   return useMutation({
     mutationFn: (input: SanctionScheduleOutput) => unwrapAction(save(input)),
     onSuccess: () => toast.success("Cronograma guardado. Aplica a los procesos que se abran desde ahora."),
+    onError: notifyError,
+  });
+}
+
+export function useUpdateCouncilAuthority() {
+  return useMutation({
+    mutationFn: (input: CouncilAuthorityOutput) => unwrapAction(updateCouncilAuthority(input)),
+    onSuccess: () => toast.success("Facultad sancionatoria del Consejo guardada."),
     onError: notifyError,
   });
 }

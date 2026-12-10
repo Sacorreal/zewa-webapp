@@ -51,3 +51,26 @@ export const ipaFineSettingSchema = z
   });
 export type IpaFineSettingInput = z.input<typeof ipaFineSettingSchema>;
 export type IpaFineSettingOutput = z.output<typeof ipaFineSettingSchema>;
+
+/** Espejo de `COUNCIL_AUTHORITY_LIMITS` de zewa-api. */
+export const COUNCIL_AUTHORITY_LIMITS = { document: 200, article: 40, numeral: 40 } as const;
+
+export const councilAuthoritySchema = z.object({
+  document: z
+    .string()
+    .trim()
+    .min(1, "Indica el documento que delega la facultad (p. ej. el reglamento de propiedad horizontal).")
+    .max(COUNCIL_AUTHORITY_LIMITS.document, `Máximo ${COUNCIL_AUTHORITY_LIMITS.document} caracteres.`),
+  article: z
+    .string()
+    .trim()
+    .min(1, "Indica el artículo que delega la facultad.")
+    .max(COUNCIL_AUTHORITY_LIMITS.article, `Máximo ${COUNCIL_AUTHORITY_LIMITS.article} caracteres.`),
+  numeral: z
+    .string()
+    .trim()
+    .max(COUNCIL_AUTHORITY_LIMITS.numeral, `Máximo ${COUNCIL_AUTHORITY_LIMITS.numeral} caracteres.`)
+    .transform((numeral) => numeral || null),
+});
+export type CouncilAuthorityInput = z.input<typeof councilAuthoritySchema>;
+export type CouncilAuthorityOutput = z.output<typeof councilAuthoritySchema>;

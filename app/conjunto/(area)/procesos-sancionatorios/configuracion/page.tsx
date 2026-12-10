@@ -5,9 +5,14 @@ import { DetailSkeleton } from "@/components/layout/detail-skeleton";
 import { MissingTenantCodeNotice } from "@/domains/sanction-processes/components/missing-tenant-code-notice";
 import { SanctionNumberingForm } from "@/domains/sanction-processes/components/sanction-numbering-form";
 import { getSanctionNumbering } from "@/domains/sanction-processes/services/sanction-processes.actions";
+import { CouncilAuthorityForm } from "@/domains/sanction-settings/components/council-authority-form";
 import { IpaFineSettingForm } from "@/domains/sanction-settings/components/ipa-fine-setting-form";
 import { SanctionScheduleSummary } from "@/domains/sanction-settings/components/sanction-schedule-form";
-import { getIpaFineSetting, getSanctionSchedule } from "@/domains/sanction-settings/services/sanction-settings.actions";
+import {
+  getCouncilAuthority,
+  getIpaFineSetting,
+  getSanctionSchedule,
+} from "@/domains/sanction-settings/services/sanction-settings.actions";
 import { SectionHeader } from "@/components/layout/section-header";
 import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
 import { CAPABILITY, hasCapability, SANCTION_SETTINGS_CAPABILITIES, VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
@@ -33,10 +38,12 @@ async function SanctionNumberingContent() {
   // Quien solo consulta la tabla de tasación entra directo a su pestaña.
   if (!hasCapability(tenant.capabilities, ...SANCTION_SETTINGS_CAPABILITIES)) redirect(TENANT_ROUTES.fineSchedule);
   const canNumber = hasCapability(tenant.capabilities, CAPABILITY.SanctionNumberingManage);
-  const [numbering, ipaFine, schedule] = await Promise.all([
+  const canManage = hasCapability(tenant.capabilities, CAPABILITY.SanctionSettingsManage);
+  const [numbering, ipaFine, schedule, councilAuthority] = await Promise.all([
     canNumber ? getSanctionNumbering() : Promise.resolve([]),
     getIpaFineSetting(),
     getSanctionSchedule(),
+    getCouncilAuthority(),
   ]);
   return (
     <div className="flex flex-col gap-8">
@@ -54,10 +61,8 @@ async function SanctionNumberingContent() {
         </section>
       )}
       <div className="grid gap-6 xl:grid-cols-2">
-        <IpaFineSettingForm
-          view={ipaFine}
-          canManage={hasCapability(tenant.capabilities, CAPABILITY.SanctionSettingsManage)}
-        />
+        <IpaFineSettingForm view={ipaFine} canManage={canManage} />
+        <CouncilAuthorityForm view={councilAuthority} canManage={canManage} />
         <SanctionScheduleSummary schedule={schedule} />
       </div>
     </div>

@@ -25,3 +25,16 @@ export interface IpaFineSettingView {
   setting: IpaFineSetting | null;
   updatedAt: string | null;
 }
+
+/** Documento, artículo y numeral que delega la facultad sancionatoria en el Consejo (espejo de zewa-api). */
+export interface CouncilAuthorityBasis {
+  document: string;
+  article: string;
+  numeral: string | null;
+}
+
+export interface CouncilAuthorityView {
+  basis: CouncilAuthorityBasis | null;
+  text: string | null;
+  updatedAt: string | null;
+}

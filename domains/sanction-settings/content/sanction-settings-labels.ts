@@ -17,3 +17,6 @@ export const ipaFineWording = ({ unit, value }: { unit: IpaFineUnit; value: numb
   unit === "INSTALLMENTS"
     ? `${value} ${value === 1 ? "cuota" : "cuotas"} de expensa común`
     : `${value} % de la cuota de expensa común`;
+
+/** Ancla del formulario de la facultad del Consejo (enlazada desde los requisitos de apertura del PSC). */
+export const COUNCIL_AUTHORITY_ANCHOR = "facultad-consejo";

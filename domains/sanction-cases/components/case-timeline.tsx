@@ -3,8 +3,13 @@ import { SANCTION_STATUS_LABELS } from "@/domains/sanction-processes/content/san
 import { formatDateTime } from "@/lib/format";
 import type { SanctionCase } from "../types/sanction-case.types";
 
+/** Lo que el paso a paso necesita: el estado actual, la apertura y los cambios de estado. */
+export type CaseTimelineSource = Pick<SanctionCase, "history"> & {
+  process: Pick<SanctionCase["process"], "status" | "createdAt">;
+};
+
 /** Paso a paso del expediente: cada cambio de estado con su fecha y motivo. */
-export function CaseTimeline({ sanctionCase }: { sanctionCase: SanctionCase }) {
+export function CaseTimeline({ sanctionCase }: { sanctionCase: CaseTimelineSource }) {
   const { process, history } = sanctionCase;
   const steps = [
     { status: history[0]?.fromStatus ?? process.status, at: process.createdAt, reason: "Apertura del expediente" },

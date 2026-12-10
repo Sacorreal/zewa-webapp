@@ -23,6 +23,9 @@ export const assemblyRoute = (id: string) => `${TENANT_ROUTES.assemblies}/${id}`
 
 export const sanctionRoute = (id: string) => `${TENANT_ROUTES.sanctions}/${id}`;
 
+/** Edición del hecho de un proceso de convivencia en REGISTRO. */
+export const pscCaseEditRoute = (id: string) => `${sanctionRoute(id)}/editar`;
+
 /** Flujo de creación de cada tipo de proceso (`psc`, `ipa`). */
 export const sanctionFlowRoute = (type: string) =>
   `${TENANT_ROUTES.newSanction}/${type.toLowerCase()}`;

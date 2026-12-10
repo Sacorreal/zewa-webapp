@@ -4,8 +4,12 @@ import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { parseInput } from "@/lib/actions/parse-input";
 import { zewaApi } from "@/lib/api/zewa-api.server";
 import { refreshTenantViews, tenantCall } from "@/lib/auth/tenant-call.server";
-import type { IpaFineSettingView, SanctionScheduleView } from "../types/sanction-settings.types";
-import { ipaFineSettingSchema } from "../validations/sanction-settings.schema";
+import type {
+  CouncilAuthorityView,
+  IpaFineSettingView,
+  SanctionScheduleView,
+} from "../types/sanction-settings.types";
+import { councilAuthoritySchema, ipaFineSettingSchema } from "../validations/sanction-settings.schema";
 
 /** Puente BFF de la configuración sancionatoria del conjunto. */
 
@@ -28,6 +32,23 @@ export async function updateIpaFineSetting(input: unknown): Promise<ActionResult
     const body = parseInput(ipaFineSettingSchema, input);
     const { data } = await tenantCall((config) =>
       zewaApi.put<IpaFineSettingView>(`${SETTINGS_PATH}/ipa-fine`, body, config),
+    );
+    refreshTenantViews();
+    return data;
+  });
+}
+
+export async function getCouncilAuthority(): Promise<CouncilAuthorityView> {
+  return tenantCall((config) =>
+    zewaApi.get<CouncilAuthorityView>(`${SETTINGS_PATH}/council-authority`, config).then(({ data }) => data),
+  );
+}
+
+export async function updateCouncilAuthority(input: unknown): Promise<ActionResult<CouncilAuthorityView>> {
+  return runAction(async () => {
+    const body = parseInput(councilAuthoritySchema, input);
+    const { data } = await tenantCall((config) =>
+      zewaApi.put<CouncilAuthorityView>(`${SETTINGS_PATH}/council-authority`, body, config),
     );
     refreshTenantViews();
     return data;
