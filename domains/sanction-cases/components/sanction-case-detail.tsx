@@ -14,16 +14,23 @@ import { type CouncilDecisionMode, CouncilDecisionForm } from "./council-decisio
 import { CouncilSupportUploads } from "./council-support-uploads";
 import { JudicialInquiryPanel, JudicialRulingPanel } from "./judicial-panels";
 
-/** Formulario del Consejo que corresponde al estado del expediente. */
-const COUNCIL_FORM_BY_STATUS: Partial<Record<SanctionCase["process"]["status"], CouncilDecisionMode>> = {
-  DEFENSE_REVIEW: "DEFENSE",
-  AWAITING_RESOLUTION: "NO_DEFENSE",
-  APPEAL_REVIEW: "APPEAL",
-};
+/** Formulario del Consejo que corresponde al estado del expediente y a las reglas de su flujo. */
+function councilFormOf({ process, councilRules }: SanctionCase): CouncilDecisionMode | null {
+  switch (process.status) {
+    case "DEFENSE_REVIEW":
+      return "DEFENSE";
+    case "AWAITING_RESOLUTION":
+      return councilRules.noDefenseConceptRequired ? "NO_DEFENSE_MOTIVATED" : "NO_DEFENSE";
+    case "APPEAL_REVIEW":
+      return "APPEAL";
+    default:
+      return null;
+  }
+}
 
 function CouncilPanel({ sanctionCase }: { sanctionCase: SanctionCase }) {
   const { id, status } = sanctionCase.process;
-  const mode = COUNCIL_FORM_BY_STATUS[status];
+  const mode = councilFormOf(sanctionCase);
   if (mode) {
     return (
       <>
@@ -81,7 +88,7 @@ export function SanctionCaseDetail({
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-6">
           <CaseDocuments sanctionCase={sanctionCase} canRecordNotices={can(CAPABILITY.SanctionNoticesManage)} />
-          <CaseSubmissions sanctionCase={sanctionCase} />
+          <CaseSubmissions sanctionCase={sanctionCase} canRecordPhysical={can(CAPABILITY.SanctionNoticesManage)} />
           <CaseDecisions sanctionCase={sanctionCase} />
         </div>
         <CaseTimeline sanctionCase={sanctionCase} />

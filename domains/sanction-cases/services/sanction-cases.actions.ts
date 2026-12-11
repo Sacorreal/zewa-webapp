@@ -17,13 +17,14 @@ import {
   appealDecisionSchema,
   bulkActionSchema,
   caseIdSchema,
-  councilSessionSchema,
   declaredFileSchema,
   defenseDecisionSchema,
   judicialInquirySchema,
   judicialRulingSchema,
   markPaidSchema,
+  noDefenseDecisionSchema,
   physicalNoticeSchema,
+  physicalSubmissionSchema,
 } from "../validations/sanction-case.schema";
 
 /** Puente BFF del expediente sancionatorio (IPA y PSC) de la zona del conjunto. */
@@ -55,7 +56,7 @@ async function post<T>(path: string, body: object = {}): Promise<T> {
 
 const ACTION_SCHEMAS = {
   "decisions/defense": defenseDecisionSchema,
-  "decisions/no-defense": councilSessionSchema,
+  "decisions/no-defense": noDefenseDecisionSchema,
   "decisions/appeal": appealDecisionSchema,
   "judicial-inquiry": judicialInquirySchema,
   "judicial-ruling": judicialRulingSchema,
@@ -92,6 +93,19 @@ export async function recordPhysicalNotice(
     post<void>(
       `${casePath(processId)}/documents/${caseIdSchema.parse(documentId)}/physical-notices`,
       parseInput(physicalNoticeSchema, input),
+    ),
+  );
+}
+
+/** Escrito radicado en físico (descargos o reposición) que registra la administración. */
+export async function recordPhysicalSubmission(
+  processId: string,
+  input: unknown,
+): Promise<ActionResult<CaseActionResult>> {
+  return runAction(() =>
+    post<CaseActionResult>(
+      `${casePath(processId)}/submissions/physical`,
+      parseInput(physicalSubmissionSchema, input),
     ),
   );
 }

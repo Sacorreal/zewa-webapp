@@ -15,7 +15,7 @@ export type OffenderCapacity = (typeof OFFENDER_CAPACITIES)[number];
 export const PSC_EVIDENCE_KINDS = ["PHOTO", "VIDEO_AUDIO", "SECURITY_LOG", "WRITTEN_COMPLAINT", "OTHER"] as const;
 export type PscEvidenceKind = (typeof PSC_EVIDENCE_KINDS)[number];
 
-export type PscRequirement = "TENANT_CODE" | "FINE_SCHEDULE" | "COUNCIL_AUTHORITY" | "MONTHLY_FEE";
+export type PscRequirement = "TENANT_CODE" | "TENANT_CITY" | "FINE_SCHEDULE" | "COUNCIL_AUTHORITY" | "MONTHLY_FEE";
 
 export interface PscRequirements {
   ready: boolean;

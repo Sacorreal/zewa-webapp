@@ -46,6 +46,20 @@ export const defenseDecisionSchema = councilSessionSchema.extend({
 });
 export type DefenseDecisionInput = z.infer<typeof defenseDecisionSchema>;
 
+const imposeOrNot = z.enum(["IMPOSE", "NOT_IMPOSE"], { message: "Elige la decisión del Consejo." });
+
+/**
+ * Sin descargos (cuerpo del API): en IPA basta el acta; en PSC el Consejo
+ * decide si impone y motiva con su concepto (zewa-api aplica la regla del flujo).
+ */
+export const noDefenseDecisionSchema = councilSessionSchema.extend({
+  decision: imposeOrNot.optional(),
+  concept: z.string().trim().max(CASE_LIMITS.concept).optional(),
+});
+
+/** Formulario sin descargos de los flujos que exigen la resolución motivada (PSC, CA-15). */
+export const motivatedNoDefenseSchema = councilSessionSchema.extend({ decision: imposeOrNot, concept });
+
 export const appealDecisionSchema = councilSessionSchema.extend({
   decision: z.enum(["DISMISS_APPEAL", "GRANT_APPEAL"], { message: "Elige la decisión del Consejo." }),
   concept,
@@ -76,6 +90,19 @@ export const physicalNoticeSchema = z.object({
   attachmentId: z.uuid({ message: "Adjunta el soporte de la notificación." }),
 });
 export type PhysicalNoticeInput = z.infer<typeof physicalNoticeSchema>;
+
+/** Escrito radicado en físico que la administración registra (CA-19). */
+export const physicalSubmissionSchema = z.object({
+  kind: z.enum(["DEFENSE", "APPEAL"]),
+  statement: z
+    .string()
+    .trim()
+    .min(1, "Transcribe o resume el escrito radicado.")
+    .max(CASE_LIMITS.statement, `El texto admite hasta ${CASE_LIMITS.statement} caracteres.`),
+  filedOn: calendarDate("Indica la fecha de radicación."),
+  supportAttachmentId: z.uuid({ message: "Adjunta el escrito escaneado con el sello de radicación." }),
+});
+export type PhysicalSubmissionInput = z.infer<typeof physicalSubmissionSchema>;
 
 export const statementSchema = z.object({
   statement: z

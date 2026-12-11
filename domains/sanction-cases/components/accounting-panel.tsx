@@ -89,7 +89,7 @@ export function AccountingPanel({ processId, status, chargeOn, canCharge, canMan
         open={confirmingPaid !== null}
         onOpenChange={(open) => !open && setConfirmingPaid(null)}
         title="¿Registrar el pago?"
-        description="Se expedirá el auto de cierre por pago y se notificará al propietario."
+        description="Se expedirá el auto de cierre por pago y se notificará a los responsables."
         confirmLabel="Registrar pago"
         pending={paid.isPending}
         onConfirm={() =>

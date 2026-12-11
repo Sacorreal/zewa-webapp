@@ -34,6 +34,8 @@ export type AttachmentOrigin =
 
 /** Orígenes que se suben desde la zona del conjunto (segmento de la ruta del API). */
 export const TENANT_ATTACHMENT_ROUTES = {
+  DEFENSE: "defense",
+  APPEAL: "appeal",
   COUNCIL_SUPPORT: "council-support",
   JUDICIAL: "judicial",
   PHYSICAL_NOTICE: "physical-notice",
@@ -53,6 +55,33 @@ export type RecipientRole =
 export const PHYSICAL_NOTICE_METHODS = ["PERSONAL", "MAILBOX", "RECEPTION", "POSTED_NOTICE"] as const;
 export type PhysicalNoticeMethod = (typeof PHYSICAL_NOTICE_METHODS)[number];
 export type SubmissionKind = "DEFENSE" | "APPEAL";
+export type SubmissionChannel = "ONLINE" | "PHYSICAL";
+export type RespondentCapacity = "OWNER" | "LESSEE";
+
+/** Escrito del investigado: por el formulario o radicado en físico (CA-19). */
+export interface CaseSubmission {
+  kind: SubmissionKind;
+  statement: string;
+  channel: SubmissionChannel;
+  /** Fecha de presentación o de radicación en físico (`AAAA-MM-DD`). */
+  filedOn: string;
+  recordedByName: string | null;
+  supportAttachmentId: string | null;
+  submittedAt: string;
+}
+
+/** Escrito que la administración puede registrar en físico ahora. */
+export interface PhysicalSubmissionStage {
+  kind: SubmissionKind;
+  deadline: string;
+  notifiedOn: string | null;
+}
+
+/** Reglas de la decisión del Consejo según el tipo de proceso (PSC: CA-15). */
+export interface CouncilDecisionRules {
+  noDefenseConceptRequired: boolean;
+  noDefenseCanNotImpose: boolean;
+}
 export type CouncilDecisionStage = "DEFENSE" | "NO_DEFENSE" | "APPEAL";
 export type CouncilDecision = "IMPOSE" | "NOT_IMPOSE" | "DISMISS_APPEAL" | "GRANT_APPEAL";
 export type JudicialRulingOutcome = "CONFIRMS" | "ANNULS";
@@ -130,6 +159,8 @@ export interface SanctionCase {
     reason: string;
     ownerNames: string;
     owners: { membershipId: string; name: string; email: string | null }[];
+    respondents: { membershipId: string; name: string; email: string | null }[];
+    respondentCapacity: RespondentCapacity;
     unitLocation: string;
     assemblyId: string | null;
     assemblyDate: string | null;
@@ -163,7 +194,9 @@ export interface SanctionCase {
   timer: CaseTimer | null;
   availableActions: string[];
   documents: CaseDocument[];
-  submissions: { kind: SubmissionKind; statement: string; submittedAt: string }[];
+  submissions: CaseSubmission[];
+  physicalSubmission: PhysicalSubmissionStage | null;
+  councilRules: CouncilDecisionRules;
   attachments: CaseAttachment[];
   decisions: CaseDecision[];
   judicialRuling: { outcome: JudicialRulingOutcome; attachmentId: string; createdAt: string } | null;
@@ -218,6 +251,8 @@ export interface PublicCase {
   type: SanctionProcessType;
   unitLocation: string;
   ownerNames: string;
+  respondentNames: string;
+  respondentCapacity: RespondentCapacity;
   reason: string;
   status: SanctionProcessStatus;
   sanction: SanctionOutcome | null;

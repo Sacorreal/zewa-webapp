@@ -5,7 +5,7 @@ import { TenantLogo } from "@/components/shared/tenant-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { SANCTION_STATUS_LABELS, sanctionTypeLabel } from "@/domains/sanction-processes/content/sanction-labels";
 import { formatCalendarDate, formatDateTime } from "@/lib/format";
-import { sanctionOutcomeWording } from "../content/sanction-case-labels";
+import { RESPONDENT_CAPACITY_LABELS, sanctionOutcomeWording } from "../content/sanction-case-labels";
 import type { PublicCase, PublicForm } from "../types/sanction-case.types";
 
 /** Encabezado con la marca del conjunto (la notificación es a su nombre). */
@@ -62,8 +62,10 @@ export function PublicCaseView({ sanctionCase, basePath }: { sanctionCase: Publi
           <StatusPill {...SANCTION_STATUS_LABELS[sanctionCase.status]} />
         </div>
         <div>
-          <p className="text-xs uppercase tracking-wide text-ink-soft">Propietario(s)</p>
-          <p className="text-sm text-navy">{sanctionCase.ownerNames}</p>
+          <p className="text-xs uppercase tracking-wide text-ink-soft">
+            {RESPONDENT_CAPACITY_LABELS[sanctionCase.respondentCapacity]}
+          </p>
+          <p className="text-sm text-navy">{sanctionCase.respondentNames}</p>
         </div>
         {sanction && (
           <div>

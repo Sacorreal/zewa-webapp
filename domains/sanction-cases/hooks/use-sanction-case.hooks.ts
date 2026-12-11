@@ -14,6 +14,7 @@ import {
   cancelCaseAttachment,
   confirmCaseAttachment,
   recordPhysicalNotice,
+  recordPhysicalSubmission,
   requestCaseAttachment,
   runBulkCaseAction,
   runCaseAction,
@@ -55,6 +56,18 @@ export function usePhysicalNotice(processId: string) {
       unwrapAction(recordPhysicalNotice(processId, documentId, input)),
     onSuccess: () => {
       toast.success("Notificación física registrada.");
+      router.refresh();
+    },
+    onError: notifyError,
+  });
+}
+
+export function usePhysicalSubmission(processId: string) {
+  const router = useRouter();
+  return useMutation({
+    mutationFn: (input: unknown) => unwrapAction(recordPhysicalSubmission(processId, input)),
+    onSuccess: () => {
+      toast.success("Escrito registrado. El Consejo ya puede analizarlo.");
       router.refresh();
     },
     onError: notifyError,

@@ -7,6 +7,7 @@ import type {
   DeliveryStatus,
   PhysicalNoticeMethod,
   RecipientRole,
+  RespondentCapacity,
   SanctionDocumentKind,
   SanctionOutcome,
   SubmissionKind,
@@ -56,6 +57,12 @@ export const PHYSICAL_NOTICE_METHOD_LABELS: Record<PhysicalNoticeMethod, string>
   MAILBOX: "Casillero",
   RECEPTION: "Portería o recepción",
   POSTED_NOTICE: "Aviso fijado",
+};
+
+/** Rótulo de los responsables del expediente (en IPA siempre los propietarios). */
+export const RESPONDENT_CAPACITY_LABELS: Record<RespondentCapacity, string> = {
+  OWNER: "Propietario(s)",
+  LESSEE: "Responsable(s) — arrendatario(s)",
 };
 
 export const SUBMISSION_KIND_LABELS: Record<SubmissionKind, string> = {

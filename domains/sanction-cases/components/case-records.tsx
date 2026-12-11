@@ -6,7 +6,8 @@ import {
   COUNCIL_DECISION_LABELS,
   SUBMISSION_KIND_LABELS,
 } from "../content/sanction-case-labels";
-import type { CaseAttachment, SanctionCase } from "../types/sanction-case.types";
+import type { CaseAttachment, CaseSubmission, SanctionCase } from "../types/sanction-case.types";
+import { PhysicalSubmissionDialog } from "./physical-submission-dialog";
 
 function AttachmentLinks({ attachments }: { attachments: CaseAttachment[] }) {
   if (!attachments.length) return null;
@@ -29,21 +30,38 @@ function AttachmentLinks({ attachments }: { attachments: CaseAttachment[] }) {
 
 const ORIGIN_OF_SUBMISSION = { DEFENSE: "DEFENSE", APPEAL: "APPEAL" } as const;
 
-/** Escritos del propietario, pruebas y soportes del expediente. */
-export function CaseSubmissions({ sanctionCase }: { sanctionCase: SanctionCase }) {
-  const { submissions, attachments } = sanctionCase;
+/** Cómo llegó el escrito: por el formulario o radicado en físico (con quién lo registró). */
+function submissionOrigin(submission: CaseSubmission): string {
+  if (submission.channel === "ONLINE") return `Formulario · ${formatDateTime(submission.submittedAt)}`;
+  const recorder = submission.recordedByName ? ` · registrado por ${submission.recordedByName}` : "";
+  return `Radicado en físico el ${formatCalendarDate(submission.filedOn)}${recorder}`;
+}
+
+/** Escritos del investigado, pruebas y soportes del expediente. */
+export function CaseSubmissions({
+  sanctionCase,
+  canRecordPhysical,
+}: {
+  sanctionCase: SanctionCase;
+  canRecordPhysical: boolean;
+}) {
+  const { submissions, attachments, physicalSubmission } = sanctionCase;
   const others = attachments.filter(({ origin }) => origin !== "DEFENSE" && origin !== "APPEAL");
   return (
     <section className="flex flex-col gap-4 rounded-card border border-line bg-white p-5 shadow-card sm:p-6">
       <SectionHeader title="Escritos y pruebas" description="Descargos, recursos y soportes del expediente." />
+      {canRecordPhysical && physicalSubmission && (
+        <PhysicalSubmissionDialog processId={sanctionCase.process.id} stage={physicalSubmission} />
+      )}
       {submissions.length === 0 && others.length === 0 && (
         <p className="text-sm text-ink-soft">Aún no hay escritos ni pruebas.</p>
       )}
       {submissions.map((submission) => (
         <article key={submission.kind} className="flex flex-col gap-2 rounded-md bg-subtle p-4">
           <p className="text-sm font-medium text-navy">
-            {SUBMISSION_KIND_LABELS[submission.kind]} · {formatDateTime(submission.submittedAt)}
+            {SUBMISSION_KIND_LABELS[submission.kind]}
           </p>
+          <p className="text-xs text-ink-soft">{submissionOrigin(submission)}</p>
           <p className="whitespace-pre-line text-sm text-ink">{submission.statement}</p>
           <AttachmentLinks
             attachments={attachments.filter(({ origin }) => origin === ORIGIN_OF_SUBMISSION[submission.kind])}

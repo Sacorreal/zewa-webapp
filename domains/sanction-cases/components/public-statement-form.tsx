@@ -29,7 +29,7 @@ const COPY: Record<PublicFormRoute, { label: string; closed: string }> = {
   },
 };
 
-/** Escrito del propietario (descargos o reposición) con sus pruebas. */
+/** Escrito del investigado (descargos o reposición) con sus pruebas. */
 export function PublicStatementForm({
   token,
   form,

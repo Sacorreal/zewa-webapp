@@ -16,14 +16,20 @@ import {
   appealDecisionSchema,
   councilSessionSchema,
   defenseDecisionSchema,
+  motivatedNoDefenseSchema,
 } from "../validations/sanction-case.schema";
 import { AiAssistance } from "./ai-assistance";
 
-/** Cada decisión del Consejo: acción del API, opciones, esquema y textos. */
+/**
+ * Cada decisión del Consejo: acción del API, opciones, esquema y textos.
+ * `stage` habilita la asistencia IA (hay escrito que analizar) y `concept`, el
+ * concepto que va en el documento.
+ */
 const MODES = {
   DEFENSE: {
     action: "decisions/defense",
     stage: "DEFENSE",
+    concept: true,
     options: ["IMPOSE", "NOT_IMPOSE"],
     schema: defenseDecisionSchema,
     title: "Decisión sobre los descargos",
@@ -32,14 +38,26 @@ const MODES = {
   NO_DEFENSE: {
     action: "decisions/no-defense",
     stage: null,
+    concept: false,
     options: [],
     schema: councilSessionSchema,
     title: "Resolución sin descargos",
-    description: "El propietario no presentó descargos en el término. Registre la sesión en la que el Consejo aprobó la resolución.",
+    description: "El investigado no presentó descargos en el término. Registre la sesión en la que el Consejo aprobó la resolución.",
+  },
+  NO_DEFENSE_MOTIVATED: {
+    action: "decisions/no-defense",
+    stage: null,
+    concept: true,
+    options: ["IMPOSE", "NOT_IMPOSE"],
+    schema: motivatedNoDefenseSchema,
+    title: "Resolución sin descargos",
+    description:
+      "El investigado no presentó descargos en el término. El Consejo valora los hechos con las pruebas del expediente: si no acreditan el hecho, no impone la sanción. La resolución va motivada con su concepto.",
   },
   APPEAL: {
     action: "decisions/appeal",
     stage: "APPEAL",
+    concept: true,
     options: ["DISMISS_APPEAL", "GRANT_APPEAL"],
     schema: appealDecisionSchema,
     title: "Decisión sobre el recurso de reposición",
@@ -50,6 +68,7 @@ const MODES = {
   {
     action: CaseFormAction;
     stage: DefenseStage | null;
+    concept: boolean;
     options: readonly CouncilDecision[];
     schema: unknown;
     title: string;
@@ -78,7 +97,9 @@ export function CouncilDecisionForm({ processId, mode }: { processId: string; mo
       minutesNumber,
       sessionDate,
       notes: notes || undefined,
-      ...(config.stage ? { decision: decision ?? undefined, concept, analysisId } : {}),
+      ...(config.options.length > 0 && { decision: decision ?? undefined }),
+      ...(config.concept && { concept }),
+      ...(config.stage && { analysisId }),
     };
     const parsed = config.schema.safeParse(input);
     if (!parsed.success) {
@@ -135,7 +156,7 @@ export function CouncilDecisionForm({ processId, mode }: { processId: string; mo
           )}
         </fieldset>
       )}
-      {config.stage && (
+      {config.concept && (
         <FormField id={`concept-${mode}`} label="Concepto del Consejo" error={errors.concept} hint="Va en el documento que se notifica.">
           <Textarea
             {...fieldA11y(`concept-${mode}`, errors.concept)}

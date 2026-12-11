@@ -4,6 +4,7 @@ import { StatusPill } from "@/components/shared/status-pill";
 import { SANCTION_STATUS_LABELS, sanctionTypeLabel } from "@/domains/sanction-processes/content/sanction-labels";
 import { formatMonthlyFee } from "@/domains/properties/content/property-labels";
 import { formatCalendarDate } from "@/lib/format";
+import { RESPONDENT_CAPACITY_LABELS } from "../content/sanction-case-labels";
 import type { CaseTimer, SanctionCase } from "../types/sanction-case.types";
 
 /** Temporizador: cuánto falta para que el expediente avance por sí solo. */
@@ -48,7 +49,12 @@ export function CaseFacts({ sanctionCase }: { sanctionCase: SanctionCase }) {
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <Fact label="Tipo">{sanctionTypeLabel(process.type)}</Fact>
         <Fact label="Unidad">{caseFile.unitLocation}</Fact>
-        <Fact label="Propietario(s)">{caseFile.ownerNames || "—"}</Fact>
+        <Fact label={RESPONDENT_CAPACITY_LABELS[caseFile.respondentCapacity]}>
+          {caseFile.respondents.map(({ name }) => name).join(", ") || "—"}
+        </Fact>
+        {caseFile.respondentCapacity === "LESSEE" && (
+          <Fact label="Propietario(s), con copia informativa">{caseFile.ownerNames || "—"}</Fact>
+        )}
         <Fact label="Estado">
           <StatusPill {...SANCTION_STATUS_LABELS[process.status]} />
         </Fact>

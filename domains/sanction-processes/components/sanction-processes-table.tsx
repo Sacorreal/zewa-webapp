@@ -12,7 +12,7 @@ import { formatDate } from "@/lib/format";
 import { SANCTION_STATUS_LABELS, sanctionTypeLabel } from "../content/sanction-labels";
 import type { SanctionProcess } from "../types/sanction-process.types";
 import { formatUnitLocation } from "@/domains/property-structure/content/unit-location";
-import { BulkActionBar } from "@/domains/sanction-cases/components/bulk-action-bar";
+import { BulkActionBar, bulkActionsForSelection } from "@/domains/sanction-cases/components/bulk-action-bar";
 import type { BulkCaseAction } from "@/domains/sanction-cases/types/sanction-case.types";
 import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 
@@ -49,7 +49,10 @@ export function SanctionProcessesTable({
         <BulkActionBar
           selected={selected}
           codes={Object.fromEntries(processes.map(({ id, code }) => [id, code]))}
-          actions={bulkActions}
+          actions={bulkActionsForSelection(
+            bulkActions,
+            processes.filter(({ id }) => selected.includes(id)).map(({ type }) => type),
+          )}
           onDone={() => setSelected([])}
         />
       )}

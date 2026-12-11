@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SANCTION_STATUS_LABELS } from "@/domains/sanction-processes/content/sanction-labels";
+import type { SanctionProcessType } from "@/domains/sanction-processes/types/sanction-process.types";
 import { CAPABILITY, type CapabilityKey, hasCapability } from "@/lib/auth/capabilities";
 import { todayInColombia } from "@/lib/format";
 import { BULK_ACTION_LABELS } from "../content/sanction-case-labels";
@@ -34,6 +35,17 @@ export const bulkActionsFor = (capabilities: readonly string[]): BulkCaseAction[
   (Object.keys(ACTION_CAPABILITY) as BulkCaseAction[]).filter((action) =>
     hasCapability(capabilities, ACTION_CAPABILITY[action]),
   );
+
+/**
+ * Acciones que admite la selección: la resolución sin descargos en bloque no
+ * aplica a convivencia (PSC), que exige el concepto del Consejo en cada
+ * expediente (CA-15).
+ */
+export const bulkActionsForSelection = (
+  actions: readonly BulkCaseAction[],
+  selectedTypes: readonly SanctionProcessType[],
+): BulkCaseAction[] =>
+  selectedTypes.includes("PSC") ? actions.filter((action) => action !== "NO_DEFENSE_RESOLUTION") : [...actions];
 
 /**
  * Cambio masivo de estados: la misma acción sobre varios expedientes, cada uno

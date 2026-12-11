@@ -21,14 +21,14 @@ function Panel({ title, description, children }: { title: string; description: s
   );
 }
 
-/** Venció el plazo judicial: el Consejo informa si el propietario impugnó. */
+/** Venció el plazo judicial: el Consejo informa si el sancionado impugnó. */
 export function JudicialInquiryPanel({ processId }: { processId: string }) {
   const [filed, setFiled] = useState<boolean | null>(null);
   const answer = useCaseAction(processId, "Respuesta registrada.");
   return (
     <Panel
       title="Verificación de impugnación judicial"
-      description="¿El propietario impugnó la sanción ante un juez (art. 62 de la Ley 675 de 2001)?"
+      description="¿El sancionado impugnó la sanción ante un juez (art. 62 de la Ley 675 de 2001)?"
     >
       <FormAlert message={answer.error?.message} />
       <div className="flex flex-wrap gap-2">

@@ -50,6 +50,7 @@ export const LEASED_WITHOUT_LESSEES_WARNING =
 /** Dónde se resuelve cada requisito de apertura (CA-06). `null`: lo resuelve ZEWA. */
 export const PSC_REQUIREMENT_LINKS: Record<PscRequirement, { href: string; label: string } | null> = {
   TENANT_CODE: null,
+  TENANT_CITY: { href: TENANT_ROUTES.profile, label: "Completar el perfil del conjunto" },
   FINE_SCHEDULE: { href: TENANT_ROUTES.fineSchedule, label: "Ir a la tabla de tasación" },
   COUNCIL_AUTHORITY: {
     href: `${TENANT_ROUTES.sanctionNumbering}#${COUNCIL_AUTHORITY_ANCHOR}`,
