@@ -29,7 +29,15 @@ export const TENANT_ATTACHMENT_ROUTES = {
 export type TenantAttachmentOrigin = keyof typeof TENANT_ATTACHMENT_ROUTES;
 
 export type DeliveryStatus = "PENDING" | "SENT" | "FAILED";
-export type RecipientRole = "OWNER" | "PROXY" | "COUNCIL" | "ADMINISTRATOR" | "ACCOUNTANT";
+export type RecipientRole =
+  | "OWNER"
+  | "LESSEE"
+  | "PROXY"
+  | "OWNER_COPY"
+  | "PROXY_COPY"
+  | "COUNCIL"
+  | "ADMINISTRATOR"
+  | "ACCOUNTANT";
 export const PHYSICAL_NOTICE_METHODS = ["PERSONAL", "MAILBOX", "RECEPTION", "POSTED_NOTICE"] as const;
 export type PhysicalNoticeMethod = (typeof PHYSICAL_NOTICE_METHODS)[number];
 export type SubmissionKind = "DEFENSE" | "APPEAL";

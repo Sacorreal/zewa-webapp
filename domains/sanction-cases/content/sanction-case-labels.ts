@@ -40,7 +40,10 @@ export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, Labeled> = {
 
 export const RECIPIENT_ROLE_LABELS: Record<RecipientRole, string> = {
   OWNER: "Propietario",
+  LESSEE: "Arrendatario",
   PROXY: "Apoderado",
+  OWNER_COPY: "Propietario (copia informativa)",
+  PROXY_COPY: "Apoderado (copia informativa)",
   COUNCIL: "Consejo",
   ADMINISTRATOR: "Administración",
   ACCOUNTANT: "Contador",
