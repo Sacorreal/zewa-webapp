@@ -44,6 +44,8 @@ export const SANCTION_STATUS_LABELS: Record<SanctionProcessStatus, Labeled> = {
   CHARGED: { label: "Cargada en contabilidad", tone: "neutral" },
   PENDING_PAYMENT: { label: "Pendiente de pago", tone: "danger" },
   PAID: { label: "Pagada", tone: "success" },
+  MEASURE_IN_PROGRESS: { label: "Medida en aplicación", tone: "warning" },
+  MEASURE_FULFILLED: { label: "Cerrado por cumplimiento", tone: "success" },
   REVOKED: { label: "Revocada", tone: "success" },
   EXPIRED_TERMS: { label: "Cerrado por vencimiento de términos", tone: "neutral" },
 };

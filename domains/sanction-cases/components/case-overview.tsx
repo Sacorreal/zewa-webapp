@@ -43,6 +43,8 @@ export function CaseFacts({ sanctionCase }: { sanctionCase: SanctionCase }) {
     ["Plazo del Consejo (reposición)", caseFile.councilResponseDeadline],
     ["Vencimiento de impugnación judicial", caseFile.judicialDeadline],
     ["Fecha de cargue contable", caseFile.accountingChargeOn],
+    ["Inicio de la medida", caseFile.measureStartsOn],
+    ["Fin de la medida", caseFile.measureEndsOn],
   ];
   return (
     <section className="flex flex-col gap-5 rounded-card border border-line bg-white p-5 shadow-card sm:p-6">
@@ -74,6 +76,9 @@ export function CaseFacts({ sanctionCase }: { sanctionCase: SanctionCase }) {
       <Fact label="Motivo">{caseFile.reason}</Fact>
       {assessment && <Fact label="Fundamento de la tasación">{assessment.basis}</Fact>}
       {caseFile.appealOutcome && <Fact label="Trámite de recursos">{caseFile.appealOutcome}</Fact>}
+      {caseFile.measureRecordedByName && (
+        <Fact label="Aplicación de la medida registrada por">{caseFile.measureRecordedByName}</Fact>
+      )}
       <dl className="grid gap-x-6 gap-y-2 border-t border-line pt-4 text-sm sm:grid-cols-2">
         {dates
           .filter(([, value]) => value)

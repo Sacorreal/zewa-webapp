@@ -13,6 +13,7 @@ import { CaseTimeline } from "./case-timeline";
 import { type CouncilDecisionMode, CouncilDecisionForm } from "./council-decision-form";
 import { CouncilSupportUploads } from "./council-support-uploads";
 import { JudicialInquiryPanel, JudicialRulingPanel } from "./judicial-panels";
+import { MeasureApplicationPanel } from "./measure-application-panel";
 
 /** Formulario del Consejo que corresponde al estado del expediente y a las reglas de su flujo. */
 function councilFormOf({ process, councilRules }: SanctionCase): CouncilDecisionMode | null {
@@ -63,8 +64,12 @@ export function SanctionCaseDetail({
   sanctionCase: SanctionCase;
   capabilities: readonly string[];
 }) {
-  const { process, timer } = sanctionCase;
+  const { process, timer, assessment, caseFile } = sanctionCase;
   const can = (key: (typeof CAPABILITY)[keyof typeof CAPABILITY]) => hasCapability(capabilities, key);
+  const awaitsMeasure =
+    process.status === "FIRM" &&
+    sanctionCase.enforcement === "MEASURE_WITH_DURATION" &&
+    can(CAPABILITY.SanctionMeasuresManage);
   return (
     <>
       <Link
@@ -77,6 +82,13 @@ export function SanctionCaseDetail({
       <PageHeader eyebrow="Expediente sancionatorio" title={process.code} description={SANCTION_TYPE_INFO[process.type].description} />
       {timer && <CaseTimerCard timer={timer} />}
       {can(CAPABILITY.SanctionsCouncilDecide) && <CouncilPanel sanctionCase={sanctionCase} />}
+      {awaitsMeasure && assessment?.measure && (
+        <MeasureApplicationPanel
+          processId={process.id}
+          measure={assessment.measure.description}
+          judicialDeadline={caseFile.judicialDeadline}
+        />
+      )}
       <AccountingPanel
         processId={process.id}
         status={process.status}

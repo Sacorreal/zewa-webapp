@@ -146,6 +146,9 @@ export interface CaseDecision {
 }
 
 /** Expediente completo (detalle de la zona del conjunto). */
+/** Cargue contable (multa), medida con duración o medida de ejecución inmediata. */
+export type SanctionEnforcement = "ACCOUNTING_CHARGE" | "MEASURE_WITH_DURATION" | "MEASURE_IMMEDIATE";
+
 export interface SanctionCase {
   process: {
     id: string;
@@ -182,7 +185,12 @@ export interface SanctionCase {
     councilResponseDeadline: string | null;
     appealOutcome: string | null;
     accountingVoucher: string | null;
+    measureStartsOn: string | null;
+    measureEndsOn: string | null;
+    measureRecordedByName: string | null;
   };
+  /** Cómo se ejecuta la sanción en firme (espejo de `SanctionEnforcement` en zewa-api). */
+  enforcement: SanctionEnforcement;
   assessment: {
     sanctionKind: "PECUNIARY" | "NON_PECUNIARY";
     amount: number | null;

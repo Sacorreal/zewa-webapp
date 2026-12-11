@@ -91,6 +91,21 @@ export const physicalNoticeSchema = z.object({
 });
 export type PhysicalNoticeInput = z.infer<typeof physicalNoticeSchema>;
 
+/**
+ * Fechas de una medida con duración en firme (paso 5.7). zewa-api valida
+ * además que empiece después de la firmeza y que no haya terminado.
+ */
+export const measureApplicationSchema = z
+  .object({
+    startsOn: calendarDate("Indica la fecha de inicio de la medida."),
+    endsOn: calendarDate("Indica la fecha de fin de la medida."),
+  })
+  .refine(({ startsOn, endsOn }) => endsOn >= startsOn, {
+    message: "La fecha de fin no puede ser anterior a la fecha de inicio.",
+    path: ["endsOn"],
+  });
+export type MeasureApplicationInput = z.infer<typeof measureApplicationSchema>;
+
 /** Escrito radicado en físico que la administración registra (CA-19). */
 export const physicalSubmissionSchema = z.object({
   kind: z.enum(["DEFENSE", "APPEAL"]),

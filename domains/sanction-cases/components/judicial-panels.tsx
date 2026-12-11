@@ -44,7 +44,7 @@ export function JudicialInquiryPanel({ processId }: { processId: string }) {
         description={
           filed
             ? "El expediente quedará suspendido hasta que registre el fallo judicial."
-            : "La sanción quedará en firme y seguirá a la orden de cargue contable."
+            : "La sanción quedará en firme y seguirá a su ejecución: el cargue contable de la multa o el cumplimiento de la medida."
         }
         confirmLabel="Confirmar"
         pending={answer.isPending}

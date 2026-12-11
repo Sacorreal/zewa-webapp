@@ -22,6 +22,7 @@ import {
   judicialInquirySchema,
   judicialRulingSchema,
   markPaidSchema,
+  measureApplicationSchema,
   noDefenseDecisionSchema,
   physicalNoticeSchema,
   physicalSubmissionSchema,
@@ -61,10 +62,11 @@ const ACTION_SCHEMAS = {
   "judicial-inquiry": judicialInquirySchema,
   "judicial-ruling": judicialRulingSchema,
   "accounting/paid": markPaidSchema,
+  "measure-application": measureApplicationSchema,
 } as const;
 export type CaseFormAction = keyof typeof ACTION_SCHEMAS;
 
-/** Acción con formulario (decisiones, judicial, pago): valida con el mismo esquema del formulario. */
+/** Acción con formulario (decisiones, judicial, pago, medida): valida con el mismo esquema del formulario. */
 export async function runCaseAction(
   processId: string,
   action: CaseFormAction,

@@ -18,6 +18,8 @@ export const sanctionListQuerySchema = z.object({
   search: z.string().trim().max(SEARCH_MAX_LENGTH).optional().catch(undefined),
   type: z.enum(SANCTION_PROCESS_TYPES).optional().catch(undefined),
   status: z.enum(SANCTION_PROCESS_STATUSES).optional().catch(undefined),
+  /** Historial de una unidad privada. */
+  propertyId: z.uuid().optional().catch(undefined),
   ...paginationQueryShape(),
 });
 export type SanctionListQuery = z.infer<typeof sanctionListQuerySchema>;
