@@ -1,4 +1,5 @@
 import type { Labeled } from "@/components/shared/status-pill";
+import { formatMonthlyFee } from "@/domains/properties/content/property-labels";
 import type {
   AttachmentOrigin,
   BulkCaseAction,
@@ -7,6 +8,7 @@ import type {
   PhysicalNoticeMethod,
   RecipientRole,
   SanctionDocumentKind,
+  SanctionOutcome,
   SubmissionKind,
 } from "../types/sanction-case.types";
 
@@ -74,3 +76,12 @@ export const BULK_ACTION_LABELS: Record<BulkCaseAction, string> = {
   ACCOUNTING_CHARGED: "Marcar como cargada en contabilidad",
   PAYMENT_PENDING: "Marcar como pendiente de pago",
 };
+
+const toSentenceStart = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** La sanción fijada en una línea: valor con su equivalencia, o la medida. */
+export const sanctionOutcomeWording = (outcome: SanctionOutcome): string =>
+  outcome.kind === "PECUNIARY"
+    ? `${formatMonthlyFee(outcome.amount)} (${outcome.equivalence})`
+    : toSentenceStart(outcome.measure.description);
+

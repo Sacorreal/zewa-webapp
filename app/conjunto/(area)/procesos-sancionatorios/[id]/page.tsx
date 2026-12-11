@@ -29,6 +29,8 @@ async function SanctionProcessContent({ params }: { params: Promise<{ id: string
     ...VIEW_OR_MANAGE.sanctions,
     CAPABILITY.SanctionsPscOpen,
     CAPABILITY.FineClassificationConfirm,
+    CAPABILITY.FineAssessmentConfirm,
+    CAPABILITY.FinesView,
   );
   const sanctionCase = await getSanctionCase(id);
   if (sanctionCase) return <SanctionCaseDetail sanctionCase={sanctionCase} capabilities={tenant.capabilities} />;
@@ -45,6 +47,7 @@ async function SanctionProcessContent({ params }: { params: Promise<{ id: string
           canRequest: hasCapability(tenant.capabilities, CAPABILITY.FineClassificationManage),
           canConfirm: hasCapability(tenant.capabilities, CAPABILITY.FineClassificationConfirm),
         }}
+        canFixAssessment={hasCapability(tenant.capabilities, CAPABILITY.FineAssessmentConfirm)}
       />
     );
   }

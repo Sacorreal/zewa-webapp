@@ -1,4 +1,16 @@
+import type { MeasureExecution } from "@/domains/fine-schedules/types/fine-schedule.types";
 import type { SanctionProcessStatus, SanctionProcessType } from "@/domains/sanction-processes/types/sanction-process.types";
+
+/** Medida no pecuniaria fijada (p. ej. amonestación escrita), solo en convivencia. */
+export interface NonPecuniaryMeasure {
+  description: string;
+  execution: MeasureExecution;
+}
+
+/** Sanción fijada: multa en pesos o medida no pecuniaria. */
+export type SanctionOutcome =
+  | { kind: "PECUNIARY"; amount: number; equivalence: string }
+  | { kind: "NON_PECUNIARY"; measure: NonPecuniaryMeasure };
 
 export type SanctionDocumentKind =
   | "SUMMONS"
@@ -141,8 +153,10 @@ export interface SanctionCase {
     accountingVoucher: string | null;
   };
   assessment: {
-    amount: number;
-    equivalence: string;
+    sanctionKind: "PECUNIARY" | "NON_PECUNIARY";
+    amount: number | null;
+    equivalence: string | null;
+    measure: NonPecuniaryMeasure | null;
     basis: string;
     breakdown: { occurrence: number; precedents: { code: string }[] };
   } | null;
@@ -206,7 +220,7 @@ export interface PublicCase {
   ownerNames: string;
   reason: string;
   status: SanctionProcessStatus;
-  sanction: { amount: number; equivalence: string } | null;
+  sanction: SanctionOutcome | null;
   dates: {
     summonsNotifiedOn: string | null;
     defenseDeadline: string | null;
@@ -218,6 +232,8 @@ export interface PublicCase {
   };
   history: { status: SanctionProcessStatus; at: string }[];
   documents: { id: string; kind: SanctionDocumentKind; title: string; issuedOn: string; url: string }[];
+  /** Pruebas del expediente con su rótulo de [RELACION PRUEBAS] (P1, P2…). */
+  evidence: { label: string; fileName: string; url: string }[];
   defenseForm: PublicForm;
   appealForm: PublicForm;
 }

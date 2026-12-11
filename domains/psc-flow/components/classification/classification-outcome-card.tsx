@@ -33,7 +33,7 @@ export function ClassificationOutcomeCard({
         </div>
       )}
       {confirmation.conciliation && <ConciliationNote conciliation={confirmation.conciliation} />}
-      <p className="text-xs text-ink-soft">El valor de la multa lo fija el Consejo en una etapa posterior.</p>
+      <p className="text-xs text-ink-soft">El valor de la multa lo fija el Consejo al enviar la citación a descargos.</p>
       {documents.length > 0 && (
         <ul className="flex flex-col gap-2">
           {documents.map((document) => (

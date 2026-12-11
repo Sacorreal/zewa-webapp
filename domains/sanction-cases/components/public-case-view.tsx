@@ -1,11 +1,11 @@
-import { FileText } from "lucide-react";
+import { FileText, Paperclip } from "lucide-react";
 import Link from "next/link";
 import { StatusPill } from "@/components/shared/status-pill";
 import { TenantLogo } from "@/components/shared/tenant-logo";
 import { buttonVariants } from "@/components/ui/button";
-import { formatMonthlyFee } from "@/domains/properties/content/property-labels";
 import { SANCTION_STATUS_LABELS, sanctionTypeLabel } from "@/domains/sanction-processes/content/sanction-labels";
 import { formatCalendarDate, formatDateTime } from "@/lib/format";
+import { sanctionOutcomeWording } from "../content/sanction-case-labels";
 import type { PublicCase, PublicForm } from "../types/sanction-case.types";
 
 /** Encabezado con la marca del conjunto (la notificación es a su nombre). */
@@ -67,10 +67,10 @@ export function PublicCaseView({ sanctionCase, basePath }: { sanctionCase: Publi
         </div>
         {sanction && (
           <div>
-            <p className="text-xs uppercase tracking-wide text-ink-soft">Valor de la sanción</p>
-            <p className="text-sm text-navy">
-              {formatMonthlyFee(sanction.amount)} ({sanction.equivalence})
+            <p className="text-xs uppercase tracking-wide text-ink-soft">
+              {sanction.kind === "PECUNIARY" ? "Valor de la sanción" : "Sanción"}
             </p>
+            <p className="text-sm text-navy">{sanctionOutcomeWording(sanction)}</p>
           </div>
         )}
         <div className="sm:col-span-2">
@@ -106,6 +106,23 @@ export function PublicCaseView({ sanctionCase, basePath }: { sanctionCase: Publi
                   {document.title}
                 </a>
                 <span className="text-xs text-ink-soft">{formatCalendarDate(document.issuedOn)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {sanctionCase.evidence.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-heading text-lg font-semibold text-navy">Pruebas</h2>
+          <ul className="flex flex-col gap-1.5">
+            {sanctionCase.evidence.map((item) => (
+              <li key={item.label} className="flex items-center gap-2 text-sm">
+                <Paperclip className="size-4 text-petrol" aria-hidden="true" />
+                <span className="font-medium text-navy">{item.label}.</span>
+                <a href={item.url} target="_blank" rel="noreferrer" className="text-petrol hover:underline">
+                  {item.fileName}
+                </a>
               </li>
             ))}
           </ul>

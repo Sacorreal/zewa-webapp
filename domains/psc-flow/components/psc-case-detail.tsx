@@ -14,21 +14,25 @@ import { type ClassificationPermissions, PscClassificationPanel } from "./classi
 import { PscCaseActions } from "./psc-case-actions";
 import { PscEvidencePanel } from "./psc-evidence-panel";
 import { PscUnitSummary } from "./psc-unit-summary";
+import { PscSummonsPanel } from "./summons/psc-summons-panel";
 
 /**
  * Ficha del proceso de convivencia en REGISTRO, CLASIFICADO o ANULADO: el
- * hecho, los responsables calculados, las pruebas, la clasificación y el
- * historial. Quien no puede abrir procesos (p. ej. el Consejo) ve el hecho en
+ * hecho, los responsables calculados, las pruebas, la clasificación, la
+ * fijación del valor con la citación (en CLASIFICADO) y el historial. Quien no puede abrir procesos (p. ej. el Consejo) ve el hecho en
  * solo lectura; la clasificación la confirma o descarta el Consejo.
  */
 export function PscCaseDetail({
   sanctionCase,
   canManage,
   classification,
+  canFixAssessment,
 }: {
   sanctionCase: PscCase;
   canManage: boolean;
   classification: ClassificationPermissions;
+  /** `fines.assessment.confirm`: fijar el valor y enviar la citación (solo el Consejo). */
+  canFixAssessment: boolean;
 }) {
   const { process, incident } = sanctionCase;
   const editable = canManage && sanctionCase.editable;
@@ -93,6 +97,14 @@ export function PscCaseDetail({
       <PscEvidencePanel processId={process.id} evidence={sanctionCase.evidence} editable={editable} />
       {process.status !== "VOIDED" && (
         <PscClassificationPanel sanctionCase={sanctionCase} permissions={classification} />
+      )}
+      {process.status === "CLASSIFIED" && (
+        <PscSummonsPanel
+          processId={process.id}
+          propertyId={process.propertyId}
+          code={process.code}
+          canFix={canFixAssessment}
+        />
       )}
       <CaseTimeline sanctionCase={sanctionCase} />
     </>

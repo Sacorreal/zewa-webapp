@@ -53,10 +53,16 @@ export function CaseFacts({ sanctionCase }: { sanctionCase: SanctionCase }) {
           <StatusPill {...SANCTION_STATUS_LABELS[process.status]} />
         </Fact>
         <Fact label="Resolución">{caseFile.resolutionNumber ?? "—"}</Fact>
-        <Fact label="Valor de la sanción">
-          {assessment ? formatMonthlyFee(assessment.amount) : "—"}
-        </Fact>
-        <Fact label="Equivalencia">{assessment?.equivalence ?? "—"}</Fact>
+        {assessment?.measure ? (
+          <Fact label="Sanción (no pecuniaria)">{assessment.measure.description}</Fact>
+        ) : (
+          <>
+            <Fact label="Valor de la sanción">
+              {assessment?.amount != null ? formatMonthlyFee(assessment.amount) : "—"}
+            </Fact>
+            <Fact label="Equivalencia">{assessment?.equivalence ?? "—"}</Fact>
+          </>
+        )}
         <Fact label="Soporte contable">{caseFile.accountingVoucher ?? "—"}</Fact>
       </div>
       <Fact label="Motivo">{caseFile.reason}</Fact>
