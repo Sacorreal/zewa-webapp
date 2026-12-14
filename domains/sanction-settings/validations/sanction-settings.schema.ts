@@ -74,3 +74,5 @@ export const councilAuthoritySchema = z.object({
 });
 export type CouncilAuthorityInput = z.input<typeof councilAuthoritySchema>;
 export type CouncilAuthorityOutput = z.output<typeof councilAuthoritySchema>;
+
+export const conciliationStageSchema = z.object({ enabled: z.boolean() });

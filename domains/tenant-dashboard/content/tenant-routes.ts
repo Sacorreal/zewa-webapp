@@ -5,6 +5,7 @@ export const TENANT_ROUTES = {
   newAssembly: "/conjunto/asambleas/nueva",
   sanctions: "/conjunto/procesos-sancionatorios",
   newSanction: "/conjunto/procesos-sancionatorios/nuevo",
+  conciliations: "/conjunto/procesos-sancionatorios/conciliaciones",
   sanctionNumbering: "/conjunto/procesos-sancionatorios/configuracion",
   fineSchedule: "/conjunto/procesos-sancionatorios/configuracion/tabla-tasacion",
   council: "/conjunto/consejo",

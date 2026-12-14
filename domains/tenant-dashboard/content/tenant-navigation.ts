@@ -1,4 +1,4 @@
-import { FileWarning, Hash, House, Landmark, Settings, ShieldCheck, UsersRound } from "lucide-react";
+import { FileWarning, Handshake, Hash, House, Landmark, Settings, ShieldCheck, UsersRound } from "lucide-react";
 import type { NavItem, NavSection } from "@/components/layout/app-shell/sidebar-nav";
 import { CAPABILITY, type CapabilityKey, hasCapability, VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
 import { TENANT_ROUTES } from "./tenant-routes";
@@ -51,6 +51,12 @@ const TENANT_NAV: readonly GuardedNavSection[] = [
     title: "Procesos sancionatorios",
     items: [
       { href: TENANT_ROUTES.sanctions, label: "Procesos", icon: FileWarning, requires: VIEW_OR_MANAGE.sanctions },
+      {
+        href: TENANT_ROUTES.conciliations,
+        label: "Conciliaciones",
+        icon: Handshake,
+        requires: [CAPABILITY.SanctionConciliationRecord],
+      },
       {
         href: TENANT_ROUTES.sanctionNumbering,
         label: "Configuración",

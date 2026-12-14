@@ -1,6 +1,7 @@
 import type { SanctionProcessStatus, SanctionProcessType } from "@/domains/sanction-processes/types/sanction-process.types";
 import type { CouncilAuthorityBasis } from "@/domains/sanction-settings/types/sanction-settings.types";
 import type { ClassificationConfirmation } from "./psc-classification.types";
+import type { PscConciliation } from "./psc-conciliation.types";
 
 /** Catálogos del registro del hecho PSC (espejo de zewa-api, `psc-incident.ts`). */
 export const INCIDENT_TIME_KINDS = ["EXACT", "RANGE", "UNKNOWN"] as const;
@@ -45,6 +46,8 @@ export interface PscUnit {
   respondents: PscRespondents;
   occupants: (PscPerson & { relation: "OWNER" | "LESSEE" })[];
   previousCases: { id: string; code: string }[];
+  /** Expedientes CONCILIADOS de la unidad, para un hecho por acuerdo incumplido. */
+  conciliatedCases: { id: string; code: string }[];
 }
 
 export interface PscEvidence {
@@ -75,6 +78,7 @@ export interface PscIncident {
   description: string;
   affectedParty: { membershipId: string | null; name: string; email: string | null } | null;
   previousProcess: { id: string; code: string } | null;
+  breachedAgreementProcess: { id: string; code: string } | null;
   councilAuthority: { basis: CouncilAuthorityBasis; text: string };
   updatedAt: string;
 }
@@ -107,6 +111,8 @@ export interface PscCase {
   /** Conducta confirmada por el Consejo; `null` mientras está en REGISTRO. */
   classification: ClassificationConfirmation | null;
   documents: PscCaseDocument[];
+  /** Conciliación previa; `null` si el expediente no pasó por ella. */
+  conciliation: PscConciliation | null;
   history: {
     fromStatus: SanctionProcessStatus;
     toStatus: SanctionProcessStatus;

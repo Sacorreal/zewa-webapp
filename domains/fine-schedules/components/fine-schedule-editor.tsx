@@ -1,12 +1,15 @@
 "use client";
 
 import { Pencil, Plus, Trash2, UserCheck } from "lucide-react";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { SectionHeader } from "@/components/layout/section-header";
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { CONCILIATION_STAGE_ANCHOR } from "@/domains/sanction-settings/content/sanction-settings-labels";
+import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
 import { ActionError } from "@/lib/actions/unwrap-action";
 import { PROCESS_TYPE_LABELS } from "../content/fine-schedule-labels";
 import { assumeAsOwn, newRuleDraft } from "../content/rule-draft";
@@ -114,8 +117,11 @@ export function FineScheduleEditor({
       {requiresConciliation && !conciliationStageEnabled && (
         <p className="rounded-card border border-warning-ink/20 bg-warning-soft p-3 text-sm text-warning-ink">
           Hay conductas que exigen la conciliación previa, pero el conjunto no tiene habilitada la etapa de conciliación
-          ante el comité de convivencia. No se podrá confirmar la tabla así: habilita la etapa o cambia la exigencia de
-          esas conductas.
+          ante el comité de convivencia. No se podrá confirmar la tabla así:{" "}
+          <Link href={`${TENANT_ROUTES.sanctionNumbering}#${CONCILIATION_STAGE_ANCHOR}`} className="font-medium underline">
+            habilita la etapa
+          </Link>{" "}
+          o cambia la exigencia de esas conductas.
         </p>
       )}
 

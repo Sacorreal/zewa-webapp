@@ -5,7 +5,11 @@ import { toast } from "sonner";
 import type { ActionResult } from "@/lib/actions/action-result";
 import { notifyError } from "@/lib/actions/notify";
 import { unwrapAction } from "@/lib/actions/unwrap-action";
-import { updateCouncilAuthority, updateIpaFineSetting } from "../services/sanction-settings.actions";
+import {
+  updateConciliationStage,
+  updateCouncilAuthority,
+  updateIpaFineSetting,
+} from "../services/sanction-settings.actions";
 import type { SanctionScheduleView } from "../types/sanction-settings.types";
 import type {
   CouncilAuthorityOutput,
@@ -35,6 +39,15 @@ export function useUpdateCouncilAuthority() {
   return useMutation({
     mutationFn: (input: CouncilAuthorityOutput) => unwrapAction(updateCouncilAuthority(input)),
     onSuccess: () => toast.success("Facultad sancionatoria del Consejo guardada."),
+    onError: notifyError,
+  });
+}
+
+export function useUpdateConciliationStage() {
+  return useMutation({
+    mutationFn: (enabled: boolean) => unwrapAction(updateConciliationStage({ enabled })),
+    onSuccess: ({ enabled }) =>
+      toast.success(enabled ? "Etapa de conciliación habilitada." : "Etapa de conciliación deshabilitada."),
     onError: notifyError,
   });
 }

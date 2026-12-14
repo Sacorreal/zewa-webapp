@@ -5,11 +5,16 @@ import { parseInput } from "@/lib/actions/parse-input";
 import { zewaApi } from "@/lib/api/zewa-api.server";
 import { refreshTenantViews, tenantCall } from "@/lib/auth/tenant-call.server";
 import type {
+  ConciliationStageView,
   CouncilAuthorityView,
   IpaFineSettingView,
   SanctionScheduleView,
 } from "../types/sanction-settings.types";
-import { councilAuthoritySchema, ipaFineSettingSchema } from "../validations/sanction-settings.schema";
+import {
+  conciliationStageSchema,
+  councilAuthoritySchema,
+  ipaFineSettingSchema,
+} from "../validations/sanction-settings.schema";
 
 /** Puente BFF de la configuración sancionatoria del conjunto. */
 
@@ -49,6 +54,24 @@ export async function updateCouncilAuthority(input: unknown): Promise<ActionResu
     const body = parseInput(councilAuthoritySchema, input);
     const { data } = await tenantCall((config) =>
       zewaApi.put<CouncilAuthorityView>(`${SETTINGS_PATH}/council-authority`, body, config),
+    );
+    refreshTenantViews();
+    return data;
+  });
+}
+
+export async function getConciliationStage(): Promise<ConciliationStageView> {
+  return tenantCall((config) =>
+    zewaApi.get<ConciliationStageView>(`${SETTINGS_PATH}/conciliation-stage`, config).then(({ data }) => data),
+  );
+}
+
+/** Habilita o deshabilita la etapa (CA-12: 409 si no hay comité o si la tabla la exige). */
+export async function updateConciliationStage(input: unknown): Promise<ActionResult<ConciliationStageView>> {
+  return runAction(async () => {
+    const body = parseInput(conciliationStageSchema, input);
+    const { data } = await tenantCall((config) =>
+      zewaApi.put<ConciliationStageView>(`${SETTINGS_PATH}/conciliation-stage`, body, config),
     );
     refreshTenantViews();
     return data;

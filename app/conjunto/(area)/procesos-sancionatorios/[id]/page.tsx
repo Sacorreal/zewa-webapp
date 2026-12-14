@@ -31,12 +31,13 @@ async function SanctionProcessContent({ params }: { params: Promise<{ id: string
     CAPABILITY.FineClassificationConfirm,
     CAPABILITY.FineAssessmentConfirm,
     CAPABILITY.FinesView,
+    CAPABILITY.SanctionConciliationRecord,
   );
   const sanctionCase = await getSanctionCase(id);
   if (sanctionCase) return <SanctionCaseDetail sanctionCase={sanctionCase} capabilities={tenant.capabilities} />;
   const process = await getSanctionProcess(id);
   if (!process) notFound();
-  // Convivencia en REGISTRO, CLASIFICADO o ANULADO: la ficha del hecho, aún sin expediente del motor.
+  // Convivencia antes de la citación: la ficha del hecho, aún sin expediente del motor.
   const pscCase = process.type === "PSC" ? await getPscCase(id) : null;
   if (pscCase) {
     return (
@@ -48,6 +49,14 @@ async function SanctionProcessContent({ params }: { params: Promise<{ id: string
           canConfirm: hasCapability(tenant.capabilities, CAPABILITY.FineClassificationConfirm),
         }}
         canFixAssessment={hasCapability(tenant.capabilities, CAPABILITY.FineAssessmentConfirm)}
+        canViewSummons={hasCapability(
+          tenant.capabilities,
+          ...VIEW_OR_MANAGE.sanctions,
+          CAPABILITY.SanctionsPscOpen,
+          CAPABILITY.FinesView,
+          CAPABILITY.FineAssessmentConfirm,
+        )}
+        canRecordConciliation={hasCapability(tenant.capabilities, CAPABILITY.SanctionConciliationRecord)}
       />
     );
   }

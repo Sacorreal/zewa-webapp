@@ -26,6 +26,7 @@ import { AffectedPartyFields, IncidentTimeFields, ReporterFields } from "./psc-i
 import { PscUnitSummary } from "./psc-unit-summary";
 
 const NOT_SUCCESSIVE = "NONE";
+const NO_BREACHED_AGREEMENT = "NONE";
 
 const OFFENDER_CHOICES = OFFENDER_CAPACITIES.map((value) => ({ value, label: OFFENDER_CAPACITY_LABELS[value] }));
 
@@ -87,6 +88,7 @@ export function PscIncidentForm(props: PscIncidentFormProps) {
                 onChange={(selection) => {
                   field.onChange(selection);
                   form.setValue("previousProcessId", "");
+                  form.setValue("breachedAgreementProcessId", "");
                 }}
                 error={errors.unit?.message}
               />
@@ -187,6 +189,33 @@ export function PscIncidentForm(props: PscIncidentFormProps) {
                 placeholder={propertyId ? "No es una multa sucesiva" : "Primero elige la unidad"}
                 disabled={!unitData.data?.previousCases.length}
                 hint="Solo procesos de convivencia en firme de esta unidad."
+              />
+            )}
+          />
+        </FormField>
+      </FormSection>
+
+      <FormSection title="Acuerdo conciliado incumplido">
+        <FormField
+          id="psc-breached"
+          label="Expediente conciliado cuyo acuerdo se incumplió (opcional)"
+          hint="Solo procesos de esta unidad cerrados por acuerdo de conciliación. Según la tabla, el incumplimiento puede eximir de una nueva conciliación."
+          error={errors.breachedAgreementProcessId?.message}
+        >
+          <Controller
+            control={control}
+            name="breachedAgreementProcessId"
+            render={({ field }) => (
+              <ChoiceSelect
+                id="psc-breached"
+                choices={[
+                  { value: NO_BREACHED_AGREEMENT, label: "No incumple un acuerdo" },
+                  ...(unitData.data?.conciliatedCases ?? []).map(({ id, code }) => ({ value: id, label: code })),
+                ]}
+                value={field.value || NO_BREACHED_AGREEMENT}
+                onChange={(value) => field.onChange(value === NO_BREACHED_AGREEMENT ? "" : value)}
+                placeholder={propertyId ? "No incumple un acuerdo" : "Primero elige la unidad"}
+                disabled={!unitData.data?.conciliatedCases.length}
               />
             )}
           />

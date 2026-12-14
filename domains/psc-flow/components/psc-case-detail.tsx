@@ -11,28 +11,37 @@ import { formatCalendarDate, formatDateTime } from "@/lib/format";
 import { OFFENDER_CAPACITY_LABELS } from "../content/psc-labels";
 import type { PscCase } from "../types/psc-case.types";
 import { type ClassificationPermissions, PscClassificationPanel } from "./classification/psc-classification-panel";
+import { PscConciliationPanel } from "./conciliation/psc-conciliation-panel";
 import { PscCaseActions } from "./psc-case-actions";
 import { PscEvidencePanel } from "./psc-evidence-panel";
 import { PscUnitSummary } from "./psc-unit-summary";
 import { PscSummonsPanel } from "./summons/psc-summons-panel";
 
 /**
- * Ficha del proceso de convivencia en REGISTRO, CLASIFICADO o ANULADO: el
- * hecho, los responsables calculados, las pruebas, la clasificación, la
- * fijación del valor con la citación (en CLASIFICADO) y el historial. Quien no puede abrir procesos (p. ej. el Consejo) ve el hecho en
- * solo lectura; la clasificación la confirma o descarta el Consejo.
+ * Ficha del proceso de convivencia antes de la citación (REGISTRO,
+ * CLASIFICADO, EN CONCILIACIÓN, CONCILIADO o ANULADO): el hecho, los
+ * responsables calculados, las pruebas, la clasificación, la conciliación
+ * previa, la fijación del valor con la citación (en CLASIFICADO) y el
+ * historial. Quien no puede abrir procesos (p. ej. el Consejo o el comité) ve
+ * el hecho en solo lectura.
  */
 export function PscCaseDetail({
   sanctionCase,
   canManage,
   classification,
   canFixAssessment,
+  canViewSummons,
+  canRecordConciliation,
 }: {
   sanctionCase: PscCase;
   canManage: boolean;
   classification: ClassificationPermissions;
   /** `fines.assessment.confirm`: fijar el valor y enviar la citación (solo el Consejo). */
   canFixAssessment: boolean;
+  /** Consultar la vista previa de la citación (el comité no la ve). */
+  canViewSummons: boolean;
+  /** `sanctions.conciliation.record`: programar la audiencia y registrar el resultado (el comité). */
+  canRecordConciliation: boolean;
 }) {
   const { process, incident } = sanctionCase;
   const editable = canManage && sanctionCase.editable;
@@ -64,6 +73,13 @@ export function PscCaseDetail({
           <Fact label="Reporta">{incident.reportSourceLabel}</Fact>
           <Fact label="Presunto infractor">{OFFENDER_CAPACITY_LABELS[incident.offenderCapacity]}</Fact>
           <Fact label="Parte afectada">{incident.affectedParty?.name ?? "No identificada"}</Fact>
+          {incident.breachedAgreementProcess && (
+            <Fact label="Acuerdo conciliado incumplido">
+              <Link href={sanctionRoute(incident.breachedAgreementProcess.id)} className="text-petrol hover:underline">
+                {incident.breachedAgreementProcess.code}
+              </Link>
+            </Fact>
+          )}
           <Fact label="Multa sucesiva">
             {incident.previousProcess ? (
               <Link href={sanctionRoute(incident.previousProcess.id)} className="text-petrol hover:underline">
@@ -98,7 +114,15 @@ export function PscCaseDetail({
       {process.status !== "VOIDED" && (
         <PscClassificationPanel sanctionCase={sanctionCase} permissions={classification} />
       )}
-      {process.status === "CLASSIFIED" && (
+      {sanctionCase.conciliation && (
+        <PscConciliationPanel
+          processId={process.id}
+          code={process.code}
+          conciliation={sanctionCase.conciliation}
+          canRecord={canRecordConciliation}
+        />
+      )}
+      {process.status === "CLASSIFIED" && canViewSummons && (
         <PscSummonsPanel
           processId={process.id}
           propertyId={process.propertyId}

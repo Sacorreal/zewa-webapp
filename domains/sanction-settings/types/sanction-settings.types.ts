@@ -38,3 +38,13 @@ export interface CouncilAuthorityView {
   text: string | null;
   updatedAt: string | null;
 }
+
+/** `GET /tenant/sanction-settings/conciliation-stage`: etapa de conciliación previa (CA-12). */
+export interface ConciliationStageView {
+  enabled: boolean;
+  /** Miembros vigentes del Comité de Convivencia. */
+  committee: { name: string }[];
+  /** Conductas de la tabla vigente que exigen la conciliación. */
+  requiringConducts: { key: string; name: string }[];
+  updatedAt: string | null;
+}

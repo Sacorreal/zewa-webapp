@@ -75,6 +75,7 @@ const incidentFields = z.object({
   affectedPartyName: text(PSC_LIMITS.affectedPartyName),
   affectedPartyEmail: text(PSC_LIMITS.affectedPartyEmail),
   previousProcessId: z.string(),
+  breachedAgreementProcessId: z.string(),
 });
 
 type IncidentFields = z.infer<typeof incidentFields>;
@@ -135,6 +136,7 @@ export function incidentBody(values: IncidentFields) {
     affectedPartyName: manual ? values.affectedPartyName : null,
     affectedPartyEmail: manual ? values.affectedPartyEmail : null,
     previousProcessId: orNull(values.previousProcessId),
+    breachedAgreementProcessId: orNull(values.breachedAgreementProcessId),
   };
 }
 
@@ -156,6 +158,7 @@ export const EMPTY_INCIDENT: PscIncidentInput = {
   affectedPartyName: "",
   affectedPartyEmail: "",
   previousProcessId: "",
+  breachedAgreementProcessId: "",
 };
 
 /** Valores del formulario a partir de la ficha (edición en REGISTRO). */
@@ -180,6 +183,7 @@ export function incidentValuesOf({ incident }: PscCase): PscIncidentInput {
     affectedPartyName: party && !party.membershipId ? party.name : "",
     affectedPartyEmail: party && !party.membershipId ? (party.email ?? "") : "",
     previousProcessId: incident.previousProcess?.id ?? "",
+    breachedAgreementProcessId: incident.breachedAgreementProcess?.id ?? "",
   };
 }
 

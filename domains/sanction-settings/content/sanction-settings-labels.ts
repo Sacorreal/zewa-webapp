@@ -20,3 +20,6 @@ export const ipaFineWording = ({ unit, value }: { unit: IpaFineUnit; value: numb
 
 /** Ancla del formulario de la facultad del Consejo (enlazada desde los requisitos de apertura del PSC). */
 export const COUNCIL_AUTHORITY_ANCHOR = "facultad-consejo";
+
+/** Ancla de la habilitación de la etapa de conciliación en la configuración (enlazada desde la tabla de tasación). */
+export const CONCILIATION_STAGE_ANCHOR = "etapa-conciliacion";
