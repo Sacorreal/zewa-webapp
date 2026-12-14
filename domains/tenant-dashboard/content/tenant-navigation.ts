@@ -3,9 +3,16 @@ import type { NavItem, NavSection } from "@/components/layout/app-shell/sidebar-
 import { CAPABILITY, type CapabilityKey, hasCapability, VIEW_OR_MANAGE } from "@/lib/auth/capabilities";
 import { TENANT_ROUTES } from "./tenant-routes";
 
+/** Destino alterno del ítem para quien no tiene las capacidades del principal pero sí estas. */
+interface NavFallback {
+  href: string;
+  requires: readonly CapabilityKey[];
+}
+
 /** Ítem del menú con las capacidades que lo muestran (basta una; sin ellas, siempre visible). */
 interface GuardedNavItem extends NavItem {
   requires?: readonly CapabilityKey[];
+  fallback?: NavFallback;
 }
 
 interface GuardedNavSection {
@@ -38,6 +45,8 @@ const TENANT_NAV: readonly GuardedNavSection[] = [
         label: "Consejo de administración",
         icon: UsersRound,
         requires: VIEW_OR_MANAGE.council,
+        // El consejero sin acceso a los nombramientos entra directo a sus sesiones.
+        fallback: { href: TENANT_ROUTES.councilSessions, requires: VIEW_OR_MANAGE.councilSessions },
       },
       {
         href: TENANT_ROUTES.members,
@@ -82,14 +91,23 @@ const TENANT_NAV: readonly GuardedNavSection[] = [
   },
 ];
 
-const toNavItem = ({ href, label, icon, exact }: GuardedNavItem): NavItem => ({ href, label, icon, exact });
+const allowed = (capabilities: readonly string[], requires?: readonly CapabilityKey[]) =>
+  !requires || hasCapability(capabilities, ...requires);
+
+/** El ítem tal como lo ve la persona: su destino principal, el alterno o ninguno. */
+function visibleItem(capabilities: readonly string[], item: GuardedNavItem): NavItem | null {
+  const { label, icon, exact, requires, fallback } = item;
+  if (allowed(capabilities, requires)) return { href: item.href, label, icon, exact };
+  if (fallback && allowed(capabilities, fallback.requires)) return { href: fallback.href, label, icon };
+  return null;
+}
 
 /** Menú visible con las capacidades dadas: quita ítems y secciones vacías. */
 export function tenantNavFor(capabilities: readonly string[]): NavSection[] {
   return TENANT_NAV.map(({ title, items }) => ({
     title,
     items: items
-      .filter(({ requires }) => !requires || hasCapability(capabilities, ...requires))
-      .map(toNavItem),
+      .map((item) => visibleItem(capabilities, item))
+      .filter((item): item is NavItem => item !== null),
   })).filter(({ items }) => items.length > 0);
 }

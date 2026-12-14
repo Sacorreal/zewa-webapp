@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { paginationQueryShape } from "@/lib/api/paginated";
+import { nextNumberRequestShape } from "@/lib/validation/yearly-numbering";
 import { SANCTION_PROCESS_STATUSES, SANCTION_PROCESS_TYPES } from "../types/sanction-process.types";
 
 const SEARCH_MAX_LENGTH = 80;
-export const MAX_SANCTION_NUMBER = 999_999;
 
 export const sanctionProcessIdSchema = z.uuid();
 
@@ -24,28 +24,9 @@ export const sanctionListQuerySchema = z.object({
 });
 export type SanctionListQuery = z.infer<typeof sanctionListQuerySchema>;
 
-/** «Desde 1» o «desde un número específico» (nunca menor o igual al último asignado). */
-export const NUMBERING_MODES = ["FROM_ONE", "CUSTOM"] as const;
-
-export const sanctionNumberingSchema = (lastNumber: number) =>
-  z
-    .object({
-      mode: z.enum(NUMBERING_MODES),
-      nextNumber: z.coerce
-        .number<string>({ message: "Escribe un número entero." })
-        .int("Escribe un número entero.")
-        .min(1, "El consecutivo empieza en 1.")
-        .max(MAX_SANCTION_NUMBER, `El consecutivo no puede superar ${MAX_SANCTION_NUMBER}.`),
-    })
-    .transform(({ mode, nextNumber }) => ({ nextNumber: mode === "FROM_ONE" ? 1 : nextNumber }))
-    .refine(({ nextNumber }) => nextNumber > lastNumber, {
-      message: `Ya se asignó el consecutivo ${lastNumber}: el próximo debe ser mayor.`,
-      path: ["nextNumber"],
-    });
-
 /** Lo que viaja a zewa-api. */
 export const numberingRequestSchema = z.object({
   type: sanctionTypeSchema,
-  nextNumber: z.number().int().min(1).max(MAX_SANCTION_NUMBER),
+  ...nextNumberRequestShape,
 });
 export type NumberingRequest = z.infer<typeof numberingRequestSchema>;

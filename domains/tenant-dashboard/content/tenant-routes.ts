@@ -10,6 +10,8 @@ export const TENANT_ROUTES = {
   fineSchedule: "/conjunto/procesos-sancionatorios/configuracion/tabla-tasacion",
   council: "/conjunto/consejo",
   councilHistory: "/conjunto/consejo/historial",
+  councilSessions: "/conjunto/consejo/sesiones",
+  councilSessionsSettings: "/conjunto/consejo/sesiones/configuracion",
   members: "/conjunto/roles",
   proxyAuthorizations: "/conjunto/roles/apoderados",
   profile: "/conjunto/perfil",

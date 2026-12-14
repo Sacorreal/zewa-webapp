@@ -1,3 +1,4 @@
+import type { YearlyNumbering } from "@/components/shared/yearly-numbering-summary";
 import type { Paginated } from "@/lib/api/paginated";
 
 /** Sigla de cada tipo de proceso: Convivencia (PSC) e Incumplimiento Participación Asamblea (IPA). */
@@ -50,10 +51,6 @@ export interface SanctionProcess {
 export type SanctionProcessList = Paginated<SanctionProcess>;
 
 /** Consecutivo de un tipo en el año en curso. */
-export interface SanctionNumbering {
+export interface SanctionNumbering extends YearlyNumbering {
   type: SanctionProcessType;
-  year: number;
-  /** Último consecutivo asignado o reservado (0 si el año no ha empezado). */
-  lastNumber: number;
-  nextNumber: number;
 }
