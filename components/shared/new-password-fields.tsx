@@ -1,22 +1,26 @@
 "use client";
 
-import type { FieldErrors, UseFormRegister } from "react-hook-form";
+import type { FieldErrors, Path, UseFormRegister } from "react-hook-form";
 import { NEW_PASSWORD_HINT, type SetPasswordInput } from "@/lib/validation/password";
 import { FormField, fieldA11y } from "./form-field";
 import { PasswordInput } from "./password-input";
 
-interface NewPasswordFieldsProps {
-  register: UseFormRegister<SetPasswordInput>;
+/** Admite formularios con más campos (p. ej. la contraseña actual) además de los dos de la nueva. */
+interface NewPasswordFieldsProps<T extends SetPasswordInput> {
+  register: UseFormRegister<T>;
   errors: FieldErrors<SetPasswordInput>;
   passwordLabel?: string;
 }
 
-/** Contraseña nueva y su confirmación (activación de cuenta y recuperación). */
-export function NewPasswordFields({
+const PASSWORD = "password";
+const CONFIRM_PASSWORD = "confirmPassword";
+
+/** Contraseña nueva y su confirmación (activación, recuperación y cambio con sesión). */
+export function NewPasswordFields<T extends SetPasswordInput>({
   register,
   errors,
   passwordLabel = "Contraseña",
-}: NewPasswordFieldsProps) {
+}: NewPasswordFieldsProps<T>) {
   return (
     <>
       <FormField
@@ -28,7 +32,7 @@ export function NewPasswordFields({
         <PasswordInput
           {...fieldA11y("password", errors.password?.message, NEW_PASSWORD_HINT)}
           autoComplete="new-password"
-          {...register("password")}
+          {...register(PASSWORD as Path<T>)}
         />
       </FormField>
       <FormField
@@ -39,7 +43,7 @@ export function NewPasswordFields({
         <PasswordInput
           {...fieldA11y("confirmPassword", errors.confirmPassword?.message)}
           autoComplete="new-password"
-          {...register("confirmPassword")}
+          {...register(CONFIRM_PASSWORD as Path<T>)}
         />
       </FormField>
     </>

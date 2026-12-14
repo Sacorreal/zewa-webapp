@@ -18,6 +18,7 @@ export const TENANT_ROUTES = {
   properties: "/conjunto/perfil/inmuebles",
   census: "/conjunto/perfil/censo",
   documents: "/conjunto/perfil/contexto-ia",
+  myProfile: "/conjunto/mi-perfil",
 } as const;
 
 export const propertyRoute = (id: string) => `${TENANT_ROUTES.properties}/${id}`;
