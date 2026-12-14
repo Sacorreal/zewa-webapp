@@ -4,6 +4,9 @@ export type CouncilRole = (typeof COUNCIL_ROLES)[number];
 /** `EXPIRED`: pendiente con el enlace de aceptación vencido (sigue ocupando el cupo). */
 export type CouncilMemberStatus = "PENDING" | "ACTIVE" | "DECLINED" | "REMOVED" | "EXPIRED";
 
+/** Cuenta de la persona en la plataforma (para entrar por el acceso de residentes). */
+export type CouncilAccountStatus = "ACTIVE" | "PENDING_ACTIVATION" | "ACTIVATION_SENT" | "ACTIVATION_FAILED";
+
 export interface CouncilMember {
   id: string;
   role: CouncilRole;
@@ -17,6 +20,8 @@ export interface CouncilMember {
   /** Periodo en el consejo: empieza al aceptar; el fin es opcional. */
   termStartsOn: string | null;
   termEndsOn: string | null;
+  /** `null` si el nombramiento ya no está vinculado a una persona del censo. */
+  accountStatus: CouncilAccountStatus | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -42,6 +47,10 @@ export interface CouncilAcceptancePreview {
 
 export interface CouncilAcceptanceResult {
   status: CouncilMemberStatus;
+}
+
+export interface PendingActivationsResult {
+  sent: number;
 }
 
 /** Configuración del consejo; `updatedAt` es `null` si nunca se ha guardado. */

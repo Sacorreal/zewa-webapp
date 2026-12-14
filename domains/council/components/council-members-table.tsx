@@ -5,11 +5,15 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { formatUnitLocation } from "@/domains/property-structure/content/unit-location";
 import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 import { formatCalendarDate, formatDate, formatDateTime } from "@/lib/format";
-import { COUNCIL_ROLE_LABELS, COUNCIL_STATUS_LABELS } from "../content/council-labels";
+import {
+  COUNCIL_ACCOUNT_STATUS_LABELS,
+  COUNCIL_ROLE_LABELS,
+  COUNCIL_STATUS_LABELS,
+} from "../content/council-labels";
 import type { CouncilMember } from "../types/council.types";
 import { CouncilMemberActions } from "./council-member-actions";
 
-const CURRENT_COLUMNS = ["Miembro", "Inmueble", "Rol", "Periodo", "Estado", "Acciones"] as const;
+const CURRENT_COLUMNS = ["Miembro", "Inmueble", "Rol", "Periodo", "Estado", "Cuenta", "Acciones"] as const;
 const HISTORY_COLUMNS = ["Miembro", "Inmueble", "Rol", "Periodo", "Estado", "Nombrado", "Respuesta o retiro"] as const;
 
 function MemberCell({ member }: { member: CouncilMember }) {
@@ -32,6 +36,19 @@ function StatusCell({ member }: { member: CouncilMember }) {
           <span className="text-xs text-ink-soft">Vence {formatDateTime(member.acceptanceExpiresAt)}</span>
         )}
       </span>
+    </TableCell>
+  );
+}
+
+/** Cuenta para entrar a la plataforma; solo aplica a los nombramientos en firme. */
+function AccountCell({ member: { status, accountStatus } }: { member: CouncilMember }) {
+  return (
+    <TableCell className="px-4">
+      {status === "ACTIVE" && accountStatus ? (
+        <StatusPill {...COUNCIL_ACCOUNT_STATUS_LABELS[accountStatus]} />
+      ) : (
+        <span className="text-xs text-ink-soft">Al aceptar</span>
+      )}
     </TableCell>
   );
 }
@@ -67,6 +84,7 @@ export function CouncilMembersTable({ members, scheme }: { members: CouncilMembe
           <TableCell className="px-4">{COUNCIL_ROLE_LABELS[member.role]}</TableCell>
           <TermCell member={member} />
           <StatusCell member={member} />
+          <AccountCell member={member} />
           <TableCell className="px-4">
             <CouncilMemberActions member={member} members={members} />
           </TableCell>

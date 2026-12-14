@@ -25,6 +25,6 @@ export async function acceptInvitation(
   return runAction(async () => {
     const input = parseInput(acceptInvitationSchema, values);
     const data = await postPublic<InvitationAccepted>("/auth/invitations/accept", input);
-    return { clientName: data.clientName, email: data.email };
+    return { clientName: data.clientName, email: data.email, audience: data.audience };
   });
 }

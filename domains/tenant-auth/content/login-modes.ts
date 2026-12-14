@@ -24,11 +24,12 @@ export const passwordRecoveryHref = (mode: LoginMode) => withLoginMode(PASSWORD_
 
 export const LOGIN_MODE_LABELS: Record<LoginMode, string> = {
   administrador: "Administrador",
-  residente: "Residente o propietario",
+  residente: "Residente, propietario o consejero",
 };
 
 export const LOGIN_MODE_DESCRIPTIONS: Record<LoginMode, string> = {
   administrador:
     "Ingresa con el NIT del conjunto y la contraseña que creaste al activar tu cuenta.",
-  residente: "Ingresa con tu correo electrónico y tu contraseña.",
+  residente:
+    "Ingresa con tu correo electrónico y tu contraseña. También es el acceso de los miembros del Consejo de administración.",
 };

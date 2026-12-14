@@ -2,12 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck } from "lucide-react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { FormAlert } from "@/components/shared/form-alert";
 import { NewPasswordFields } from "@/components/shared/new-password-fields";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { loginHref } from "@/domains/tenant-auth/content/login-modes";
 import { formatDateTime } from "@/lib/format";
 import { type SetPasswordInput, setPasswordSchema } from "@/lib/validation/password";
+import { ACTIVATION_COPY, INVITATION_AUDIENCE_LOGIN_MODE } from "../content/audience";
 import { useAcceptInvitation } from "../hooks/use-accept-invitation.hooks";
 import type { InvitationPreview } from "../types/invitation.types";
 
@@ -29,14 +32,15 @@ export function ActivationForm({ token, invitation }: ActivationFormProps) {
   } = useForm<SetPasswordInput>({ resolver: zodResolver(setPasswordSchema) });
 
   if (accept.data) {
+    const { audience, clientName } = accept.data;
     return (
       <div aria-live="polite" className="flex flex-col items-center gap-3 text-center">
         <CircleCheck className="size-10 text-petrol" aria-hidden="true" />
         <p className="font-medium text-navy">Tu cuenta quedó activa</p>
-        <p className="text-sm text-ink-soft">
-          Ya eres administrador de {accept.data.clientName}. Podrás ingresar con {accept.data.email}{" "}
-          cuando el acceso de administradores esté disponible.
-        </p>
+        <p className="text-sm text-ink-soft">{ACTIVATION_COPY[audience].activated(clientName)}</p>
+        <Link href={loginHref(INVITATION_AUDIENCE_LOGIN_MODE[audience])} className={buttonVariants({ size: "lg" })}>
+          Iniciar sesión
+        </Link>
       </div>
     );
   }

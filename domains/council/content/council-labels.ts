@@ -1,5 +1,10 @@
 import type { Labeled } from "@/components/shared/status-pill";
-import type { CouncilMember, CouncilMemberStatus, CouncilRole } from "../types/council.types";
+import type {
+  CouncilAccountStatus,
+  CouncilMember,
+  CouncilMemberStatus,
+  CouncilRole,
+} from "../types/council.types";
 
 export const COUNCIL_ROLE_LABELS: Record<CouncilRole, string> = {
   PRESIDENTE: "Presidente",
@@ -17,6 +22,21 @@ export const COUNCIL_STATUS_LABELS: Record<CouncilMemberStatus, Labeled> = {
   DECLINED: { label: "Rechazado", tone: "neutral" },
   REMOVED: { label: "Retirado", tone: "neutral" },
 };
+
+export const COUNCIL_ACCOUNT_STATUS_LABELS: Record<CouncilAccountStatus, Labeled> = {
+  ACTIVE: { label: "Activa", tone: "success" },
+  PENDING_ACTIVATION: { label: "Sin activar", tone: "neutral" },
+  ACTIVATION_SENT: { label: "Activación enviada", tone: "warning" },
+  ACTIVATION_FAILED: { label: "Envío fallido", tone: "danger" },
+};
+
+/** Solo los consejeros en firme sin cuenta activa reciben (o vuelven a recibir) la activación. */
+export const needsActivation = ({ status, accountStatus }: Pick<CouncilMember, "status" | "accountStatus">) =>
+  status === "ACTIVE" && accountStatus !== null && accountStatus !== "ACTIVE";
+
+/** Ya se envió un enlace (vigente o fallido): la acción es reenviar. */
+export const activationWasSent = ({ accountStatus }: Pick<CouncilMember, "accountStatus">) =>
+  accountStatus === "ACTIVATION_SENT" || accountStatus === "ACTIVATION_FAILED";
 
 /** Roles de cupo único ocupados por otros nombramientos vigentes o pendientes. */
 export function takenSingleSeats(

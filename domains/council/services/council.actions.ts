@@ -4,7 +4,12 @@ import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { parseInput } from "@/lib/actions/parse-input";
 import { zewaApi } from "@/lib/api/zewa-api.server";
 import { refreshTenantViews, tenantCall } from "@/lib/auth/tenant-call.server";
-import type { CouncilCandidate, CouncilMember, CouncilSettings } from "../types/council.types";
+import type {
+  CouncilCandidate,
+  CouncilMember,
+  CouncilSettings,
+  PendingActivationsResult,
+} from "../types/council.types";
 import {
   appointCouncilMemberSchema,
   changeCouncilRoleSchema,
@@ -84,6 +89,28 @@ export async function resendCouncilInvitation(id: string): Promise<ActionResult<
   return runAction(async () => {
     const { data } = await tenantCall((config) =>
       zewaApi.post<CouncilMember>(`${memberPath(id)}/resend`, {}, config),
+    );
+    refreshTenantViews();
+    return data;
+  });
+}
+
+/** Envía (o reenvía) la activación de la cuenta de un consejero en firme. */
+export async function sendCouncilActivation(id: string): Promise<ActionResult<CouncilMember>> {
+  return runAction(async () => {
+    const { data } = await tenantCall((config) =>
+      zewaApi.post<CouncilMember>(`${memberPath(id)}/activation`, {}, config),
+    );
+    refreshTenantViews();
+    return data;
+  });
+}
+
+/** Envía la activación a todos los consejeros en firme que aún no tienen cuenta. */
+export async function sendPendingCouncilActivations(): Promise<ActionResult<PendingActivationsResult>> {
+  return runAction(async () => {
+    const { data } = await tenantCall((config) =>
+      zewaApi.post<PendingActivationsResult>(`${COUNCIL_PATH}/activations`, {}, config),
     );
     refreshTenantViews();
     return data;

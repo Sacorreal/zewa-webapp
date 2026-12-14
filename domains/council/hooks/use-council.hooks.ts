@@ -11,6 +11,8 @@ import {
   getCouncilCandidates,
   removeCouncilMember,
   resendCouncilInvitation,
+  sendCouncilActivation,
+  sendPendingCouncilActivations,
   updateCouncilSettings,
 } from "../services/council.actions";
 import type { CouncilMember } from "../types/council.types";
@@ -57,6 +59,27 @@ export function useResendCouncilInvitation(member: CouncilMember) {
   return useMutation({
     mutationFn: () => unwrapAction(resendCouncilInvitation(member.id)),
     onSuccess: () => toast.success(`Reenviamos el enlace de aceptación a ${member.memberEmail}.`),
+    onError: notifyError,
+  });
+}
+
+export function useSendCouncilActivation(member: CouncilMember) {
+  return useMutation({
+    mutationFn: () => unwrapAction(sendCouncilActivation(member.id)),
+    onSuccess: () => toast.success(`Enviamos a ${member.memberEmail} el enlace para activar su cuenta.`),
+    onError: notifyError,
+  });
+}
+
+export function useSendPendingCouncilActivations() {
+  return useMutation({
+    mutationFn: () => unwrapAction(sendPendingCouncilActivations()),
+    onSuccess: ({ sent }) =>
+      toast.success(
+        sent === 0
+          ? "Todos los miembros en firme ya tienen su cuenta activa."
+          : `Enviamos ${sent} ${sent === 1 ? "enlace" : "enlaces"} de activación.`,
+      ),
     onError: notifyError,
   });
 }

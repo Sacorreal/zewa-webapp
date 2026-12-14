@@ -1,17 +1,24 @@
 "use client";
 
-import { MailPlus, UserMinus } from "lucide-react";
+import { KeyRound, MailPlus, UserMinus } from "lucide-react";
 import { useState } from "react";
 import { ConfirmationDialog } from "@/components/shared/confirmation-dialog";
 import { Button } from "@/components/ui/button";
-import { awaitsAnswer, COUNCIL_ROLE_LABELS } from "../content/council-labels";
-import { useRemoveCouncilMember, useResendCouncilInvitation } from "../hooks/use-council.hooks";
+import { activationWasSent, awaitsAnswer, COUNCIL_ROLE_LABELS, needsActivation } from "../content/council-labels";
+import {
+  useRemoveCouncilMember,
+  useResendCouncilInvitation,
+  useSendCouncilActivation,
+} from "../hooks/use-council.hooks";
 import type { CouncilMember } from "../types/council.types";
 import { ChangeCouncilRoleDialog } from "./change-council-role-dialog";
 
-type PendingAction = "resend" | "remove" | null;
+type PendingAction = "resend" | "activation" | "remove" | null;
 
-/** Cambiar rol, reenviar el enlace (si no ha respondido) y retirar del consejo. */
+/**
+ * Cambiar rol, reenviar el enlace (si no ha respondido), enviar la activación
+ * de la cuenta (si está en firme sin cuenta) y retirar del consejo.
+ */
 export function CouncilMemberActions({
   member,
   members,
@@ -21,7 +28,9 @@ export function CouncilMemberActions({
 }) {
   const [confirming, setConfirming] = useState<PendingAction>(null);
   const resend = useResendCouncilInvitation(member);
+  const activation = useSendCouncilActivation(member);
   const remove = useRemoveCouncilMember(member);
+  const activationVerb = activationWasSent(member) ? "Reenviar" : "Enviar";
   const role = COUNCIL_ROLE_LABELS[member.role].toLowerCase();
   const close = () => setConfirming(null);
 
@@ -36,6 +45,17 @@ export function CouncilMemberActions({
           aria-label={`Reenviar el enlace de aceptación a ${member.memberName}`}
         >
           <MailPlus aria-hidden="true" />
+        </Button>
+      )}
+      {needsActivation(member) && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => setConfirming("activation")}
+          aria-label={`${activationVerb} la activación de la cuenta a ${member.memberName}`}
+          title={`${activationVerb} activación`}
+        >
+          <KeyRound aria-hidden="true" />
         </Button>
       )}
       <Button
@@ -55,6 +75,15 @@ export function CouncilMemberActions({
         confirmLabel="Reenviar"
         pending={resend.isPending}
         onConfirm={() => resend.mutate(undefined, { onSuccess: close })}
+      />
+      <ConfirmationDialog
+        open={confirming === "activation"}
+        onOpenChange={(open) => !open && close()}
+        title={`${activationVerb} activación de la cuenta`}
+        description={`Enviaremos a ${member.memberEmail}, a nombre del conjunto, un enlace para que defina su contraseña e ingrese como consejero.${activationWasSent(member) ? " El enlace anterior dejará de funcionar." : ""}`}
+        confirmLabel={activationVerb}
+        pending={activation.isPending}
+        onConfirm={() => activation.mutate(undefined, { onSuccess: close })}
       />
       <ConfirmationDialog
         open={confirming === "remove"}
