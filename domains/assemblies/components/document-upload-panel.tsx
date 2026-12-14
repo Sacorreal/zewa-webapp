@@ -25,7 +25,7 @@ import {
   type UploadableDocumentType,
 } from "../types/assembly.types";
 import { ANNEX_NAME_MAX_LENGTH } from "../validations/assembly.schema";
-import { UploadProgress } from "./upload-progress";
+import { UploadProgress } from "@/components/shared/upload-progress";
 
 const TYPE_ID = "document-type";
 const NAME_ID = "annex-name";

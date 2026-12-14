@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { reasonSchema } from "@/lib/validation/reason";
 import {
   DOCUMENT_TYPE_REQUIRED,
   memberProfileShape,
@@ -111,14 +112,7 @@ export const updateAssignmentSchema = z.object(termsShape).superRefine(checkTerm
 export type UpdateAssignmentFormValues = z.input<typeof updateAssignmentSchema>;
 export type UpdateAssignmentInput = z.output<typeof updateAssignmentSchema>;
 
-export const reasonSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1, "Indica el motivo.")
-    .max(MEMBERS_LIMITS.reason, `Máximo ${MEMBERS_LIMITS.reason} caracteres.`),
-});
-export type ReasonInput = z.infer<typeof reasonSchema>;
+export { type ReasonInput, reasonSchema } from "@/lib/validation/reason";
 
 export const MEMBERSHIP_STATUS_TARGETS = ["ACTIVE", "SUSPENDED", "REVOKED"] as const;
 export const membershipStatusSchema = reasonSchema.extend({

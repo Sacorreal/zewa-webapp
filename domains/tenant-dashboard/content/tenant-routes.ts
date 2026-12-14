@@ -12,6 +12,7 @@ export const TENANT_ROUTES = {
   councilHistory: "/conjunto/consejo/historial",
   councilSessions: "/conjunto/consejo/sesiones",
   councilSessionsSettings: "/conjunto/consejo/sesiones/configuracion",
+  newCouncilSession: "/conjunto/consejo/sesiones/nueva",
   members: "/conjunto/roles",
   proxyAuthorizations: "/conjunto/roles/apoderados",
   profile: "/conjunto/perfil",
@@ -24,6 +25,8 @@ export const TENANT_ROUTES = {
 export const propertyRoute = (id: string) => `${TENANT_ROUTES.properties}/${id}`;
 
 export const assemblyRoute = (id: string) => `${TENANT_ROUTES.assemblies}/${id}`;
+
+export const councilSessionRoute = (id: string) => `${TENANT_ROUTES.councilSessions}/${id}`;
 
 export const sanctionRoute = (id: string) => `${TENANT_ROUTES.sanctions}/${id}`;
 

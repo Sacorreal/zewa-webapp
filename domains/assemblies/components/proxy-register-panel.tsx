@@ -16,7 +16,7 @@ import { formatFileSize } from "@/lib/format";
 import { PROXY_FILE_RULE } from "../content/assembly-labels";
 import { useProxyUpload } from "../hooks/use-assembly-mutations.hooks";
 import type { AssemblyDetail } from "../types/assembly.types";
-import { UploadProgress } from "./upload-progress";
+import { UploadProgress } from "@/components/shared/upload-progress";
 
 /** Mensaje de error de cortesía; zewa-api valida el inmueble, el formato y el PDF. */
 function validationError(selection: UnitSelection | null, file: File | undefined): string | undefined {

@@ -30,6 +30,23 @@ export function todayInColombia(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
 }
 
+/** Colombia no tiene horario de verano: su desfase con UTC es fijo. */
+const COLOMBIA_UTC_OFFSET = "-05:00";
+
+/**
+ * Valor de un `<input type="datetime-local">` (`AAAA-MM-DDTHH:mm`) leído como
+ * hora de Colombia, en ISO 8601 con su zona.
+ */
+export function colombiaLocalDateTimeToIso(value: string): string {
+  return `${value}:00${COLOMBIA_UTC_OFFSET}`;
+}
+
+/** Instante → valor de un `<input type="datetime-local">` en hora de Colombia. */
+export function toColombiaLocalDateTime(instant: Date): string {
+  const shifted = new Date(instant.getTime() - 5 * 3_600_000);
+  return shifted.toISOString().slice(0, 16);
+}
+
 const LOCALE = "es-CO";
 /** Números romanos de I a XXXIX (etapas, torres): se conservan en mayúscula. */
 const ROMAN_NUMERAL = /^x{0,3}(ix|iv|v?i{0,3})$/;
