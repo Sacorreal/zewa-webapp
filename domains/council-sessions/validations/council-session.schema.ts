@@ -7,6 +7,8 @@ import {
   CONVOCATION_MODALITIES,
   COUNCIL_SESSION_KINDS,
   COUNCIL_SESSION_STATUSES,
+  SESSION_ROLES,
+  SIGNATURE_ANSWERS,
 } from "../types/council-sessions.types";
 
 /** Espejo de los límites de zewa-api (`CONVOCATION_LIMITS`, `INVITEE_LIMITS`). */
@@ -124,3 +126,51 @@ export const minutesFileSchema = z.object({
     .max(MINUTES_MAX_BYTES, "El acta admite archivos de hasta 20 MB."),
 });
 export type MinutesFileInput = z.infer<typeof minutesFileSchema>;
+
+/**
+ * Firmantes del acta. Mismas reglas que zewa-api (`signersError`): al menos
+ * dos, un Presidente y un Secretario exactamente y el resto Consejeros.
+ */
+export const signatureRequestSchema = z
+  .object({
+    signers: z.array(
+      z.object({
+        councilMemberId: z.uuid(),
+        sessionRole: z.enum(SESSION_ROLES, { message: "Elige el rol en la sesión." }),
+      }),
+    ),
+  })
+  .superRefine(({ signers }, context) => {
+    const issue = (message: string) => context.addIssue({ code: "custom", path: ["signers"], message });
+    if (signers.length < 2) {
+      issue("Selecciona al menos dos firmantes: el Presidente y el Secretario de la sesión.");
+      return;
+    }
+    const count = (role: (typeof SESSION_ROLES)[number]) =>
+      signers.filter(({ sessionRole }) => sessionRole === role).length;
+    if (count("PRESIDENTE") !== 1) issue("La sesión debe tener exactamente un Presidente entre los firmantes.");
+    else if (count("SECRETARIO") !== 1) issue("La sesión debe tener exactamente un Secretario entre los firmantes.");
+  });
+export type SignatureRequestInput = z.infer<typeof signatureRequestSchema>;
+
+/** Espejo de `SIGNER_LIMITS.comment` de zewa-api. */
+export const SIGNATURE_COMMENT_MAX_LENGTH = 1000;
+
+/** Respuesta a la solicitud de firma: quien no firma explica por qué. */
+export const signatureAnswerSchema = z
+  .object({
+    answer: z.enum(SIGNATURE_ANSWERS, { message: "Indica si firmas o no el acta." }),
+    comment: z
+      .string()
+      .trim()
+      .max(SIGNATURE_COMMENT_MAX_LENGTH, `El comentario no puede superar ${SIGNATURE_COMMENT_MAX_LENGTH} caracteres.`),
+  })
+  .refine(({ answer, comment }) => answer !== "NOT_SIGNED" || comment.length > 0, {
+    path: ["comment"],
+    message: "Indica en un comentario por qué no firmas el acta.",
+  });
+export type SignatureAnswerInput = z.infer<typeof signatureAnswerSchema>;
+
+export const publicSignatureAnswerSchema = signatureAnswerSchema.and(z.object({ token: emailLinkTokenSchema }));
+export type PublicSignatureAnswerInput = z.infer<typeof publicSignatureAnswerSchema>;
+

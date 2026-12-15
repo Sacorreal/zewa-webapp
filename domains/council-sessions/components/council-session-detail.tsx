@@ -1,4 +1,4 @@
-import { ArrowLeft, FileSignature } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { SectionHeader } from "@/components/layout/section-header";
 import { Fact } from "@/components/shared/fact";
@@ -6,22 +6,35 @@ import { StatusPill } from "@/components/shared/status-pill";
 import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes";
 import { formatDateTime } from "@/lib/format";
 import { MODALITY_LABELS, SESSION_KIND_LABELS, SESSION_STATUS_LABELS } from "../content/council-session-labels";
-import type { CouncilSessionDetail as CouncilSessionDetailData } from "../types/council-sessions.types";
+import type {
+  CouncilSessionDetail as CouncilSessionDetailData,
+  SignatureCandidate,
+} from "../types/council-sessions.types";
 import { CancelSessionButton } from "./cancel-session-button";
 import { InviteeResponsesTable } from "./invitee-responses-table";
 import { MinutesPanel } from "./minutes-panel";
 import { MyAttendanceResponse } from "./my-attendance-response";
 import { SessionHistory } from "./session-history";
 import { SessionStages } from "./session-stages";
+import { SignaturesPanel } from "./signatures-panel";
 
 interface CouncilSessionDetailProps {
   session: CouncilSessionDetailData;
-  /** Gestión de sesiones (solo el Consejo): cancelar y reenviar. */
+  /** Gestión de sesiones (solo el Consejo): cancelar, reenviar, cargar el acta y enviarla a firma. */
   canManage: boolean;
+  /** Candidatos a firmar, si el acta se puede enviar a firma y quien consulta la gestiona. */
+  signatureCandidates: SignatureCandidate[] | null;
+  /** Vista previa de la firma registrada de quien consulta, si es firmante. */
+  mySignaturePreviewUrl: string | null;
 }
 
-/** Expediente de la sesión por etapas: convocatoria y respuestas, acta; las firmas llegan después. */
-export function CouncilSessionDetail({ session, canManage }: CouncilSessionDetailProps) {
+/** Expediente de la sesión por etapas: convocatoria y respuestas, acta y firmas. */
+export function CouncilSessionDetail({
+  session,
+  canManage,
+  signatureCandidates,
+  mySignaturePreviewUrl,
+}: CouncilSessionDetailProps) {
   const convened = session.status === "CONVENED";
   const { convocation, attendance } = session;
 
@@ -104,10 +117,12 @@ export function CouncilSessionDetail({ session, canManage }: CouncilSessionDetai
       {(session.status !== "CANCELLED" || session.minutes) && <MinutesPanel session={session} canManage={canManage} />}
 
       {session.status !== "CANCELLED" && (
-        <section className="flex items-start gap-3 rounded-card border border-line bg-subtle px-4 py-3 text-sm text-ink-soft">
-          <FileSignature className="mt-0.5 size-4 shrink-0 text-petrol" aria-hidden="true" />
-          <p>Firmas: la solicitud y la recolección de firmas del acta estarán disponibles próximamente en esta sesión.</p>
-        </section>
+        <SignaturesPanel
+          session={session}
+          canManage={canManage}
+          candidates={signatureCandidates}
+          mySignaturePreviewUrl={mySignaturePreviewUrl}
+        />
       )}
 
       <SessionHistory entries={session.history} />

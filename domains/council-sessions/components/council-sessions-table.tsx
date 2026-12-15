@@ -8,7 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import { SESSION_KIND_LABELS, SESSION_STATUS_LABELS } from "../content/council-session-labels";
 import type { CouncilSessionSummary } from "../types/council-sessions.types";
 
-const COLUMNS = ["Fecha y hora", "Tipo", "Acta", "Estado", "Asistencia confirmada"] as const;
+const COLUMNS = ["Fecha y hora", "Tipo", "Acta", "Estado", "Asistencia confirmada", "Firmas"] as const;
 
 export function CouncilSessionsTable({ sessions }: { sessions: CouncilSessionSummary[] }) {
   if (sessions.length === 0) {
@@ -40,6 +40,13 @@ export function CouncilSessionsTable({ sessions }: { sessions: CouncilSessionSum
               `${session.attendance.accepted}/${session.attendance.total}`
             ) : (
               <span className="text-ink-soft">Sin convocatoria</span>
+            )}
+          </TableCell>
+          <TableCell className="px-4 tabular-nums">
+            {session.signatures ? (
+              `${session.signatures.signed}/${session.signatures.total}`
+            ) : (
+              <span className="text-ink-soft">—</span>
             )}
           </TableCell>
         </TableRow>

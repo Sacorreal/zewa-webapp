@@ -28,6 +28,21 @@ export const ATTENDANCE_ANSWERS = ["ACCEPTED", "DECLINED"] as const;
 export type AttendanceAnswer = (typeof ATTENDANCE_ANSWERS)[number];
 export type InvitationResponse = "PENDING" | AttendanceAnswer;
 
+export const SESSION_ROLES = ["PRESIDENTE", "SECRETARIO", "CONSEJERO"] as const;
+/** Rol de la persona en una sesión (independiente de su cargo permanente). */
+export type SessionRole = (typeof SESSION_ROLES)[number];
+
+export const SIGNATURE_ANSWERS = ["SIGNED", "NOT_SIGNED"] as const;
+export type SignatureAnswer = (typeof SIGNATURE_ANSWERS)[number];
+export type SignerAnswer = "PENDING" | SignatureAnswer;
+
+export interface SignatureTally {
+  signed: number;
+  notSigned: number;
+  pending: number;
+  total: number;
+}
+
 export interface AttendanceTally {
   accepted: number;
   declined: number;
@@ -44,6 +59,8 @@ export interface CouncilSessionSummary {
   minutesCode: string | null;
   /** `null` si la sesión no se convocó. */
   attendance: AttendanceTally | null;
+  /** `null` hasta que el acta se envía a firma. */
+  signatures: SignatureTally | null;
   createdAt: string;
 }
 
@@ -88,7 +105,67 @@ export interface CouncilSessionDetail extends CouncilSessionSummary {
   minutes: SessionMinutes | null;
   /** Si el acta se puede cargar o reemplazar ahora (sesión celebrada y sin enviar a firma). */
   canUploadMinutes: boolean;
+  /** Firmantes del acta (vacío hasta enviarla a firma). */
+  signers: Signer[];
+  /** Solicitud de firma de quien consulta, si es firmante. */
+  mySigner: Signer | null;
+  /** Si el acta se puede enviar a firma ahora. */
+  canRequestSignatures: boolean;
+  /** Todos los firmantes respondieron: el acta queda lista para el cierre. */
+  allSignaturesAnswered: boolean;
   history: SessionHistoryEntry[];
+}
+
+export interface Signer {
+  id: string;
+  councilMemberId: string;
+  memberName: string;
+  memberEmail: string;
+  sessionRole: SessionRole;
+  answer: SignerAnswer;
+  comment: string | null;
+  answeredAt: string | null;
+  /** Si firmó con la imagen de su firma registrada. */
+  withSignatureImage: boolean;
+}
+
+/** Miembro activo del consejo que se puede incluir entre los firmantes. */
+export interface SignatureCandidate {
+  councilMemberId: string;
+  memberName: string;
+  memberEmail: string;
+  permanentRole: CouncilRole;
+  suggestedSessionRole: SessionRole;
+  /** Respuesta a la convocatoria; `null` si la sesión no se convocó. */
+  attendance: InvitationResponse | null;
+  preselected: boolean;
+  hasActiveAccount: boolean;
+  hasSignature: boolean;
+}
+
+/** Lo que ve el firmante al abrir el enlace del correo. */
+export interface MinutesSignaturePreview {
+  tenantName: string;
+  memberName: string;
+  sessionRole: SessionRole;
+  kind: CouncilSessionKind;
+  heldAt: string;
+  minutesCode: string;
+  minutesFileName: string;
+  /** URL prefirmada temporal del acta. */
+  minutesUrl: string;
+  minutesSha256: string;
+  hasSignature: boolean;
+  signaturePreviewUrl: string | null;
+  answer: SignerAnswer;
+  comment: string | null;
+  answeredAt: string | null;
+  expiresAt: string | null;
+}
+
+export interface SignatureAnswerResult {
+  answer: SignerAnswer;
+  answeredAt: string;
 }
 
 export interface SessionMinutes {

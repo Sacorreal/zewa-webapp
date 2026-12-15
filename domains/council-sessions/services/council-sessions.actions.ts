@@ -13,6 +13,8 @@ import type {
   CouncilSessionList,
   InvitationAnswerResult,
   MinutesUploadResult,
+  SignatureAnswerResult,
+  SignatureCandidate,
 } from "../types/council-sessions.types";
 import {
   attendanceAnswerSchema,
@@ -21,6 +23,8 @@ import {
   councilSessionIdSchema,
   type CouncilSessionListQuery,
   minutesFileSchema,
+  signatureAnswerSchema,
+  signatureRequestSchema,
 } from "../validations/council-session.schema";
 import { councilMinutesNumberingRequestSchema } from "../validations/council-sessions.schema";
 import type { DirectUploadTarget } from "@/lib/uploads/direct-upload.client";
@@ -70,6 +74,13 @@ export async function getConvocationRecipients(): Promise<ConvocationRecipient[]
     zewaApi
       .get<ConvocationRecipient[]>(`${SESSIONS_PATH}/convocation-recipients`, config)
       .then(({ data }) => data),
+  );
+}
+
+/** Miembros activos que se pueden incluir entre los firmantes del acta. */
+export async function getSignatureCandidates(id: string): Promise<SignatureCandidate[]> {
+  return tenantCall((config) =>
+    zewaApi.get<SignatureCandidate[]>(`${sessionPath(id)}/signature-candidates`, config).then(({ data }) => data),
   );
 }
 
@@ -146,3 +157,32 @@ export async function cancelMinutesUpload(id: string): Promise<ActionResult<null
     return null;
   });
 }
+
+// ── Firmas del acta ──
+
+export async function requestSignatures(id: string, input: unknown): Promise<ActionResult<null>> {
+  return mutate(async (config) => {
+    await zewaApi.post(`${sessionPath(id)}/signature-requests`, parseInput(signatureRequestSchema, input), config);
+    return { data: null };
+  });
+}
+
+export async function resendSignatureRequest(id: string, signerId: string): Promise<ActionResult<null>> {
+  return mutate(async (config) => {
+    const signer = parseInput(councilSessionIdSchema, signerId);
+    await zewaApi.post(`${sessionPath(id)}/signers/${signer}/resend`, {}, config);
+    return { data: null };
+  });
+}
+
+/** El consejero firmante responde desde su sesión (zewa-api guarda IP y navegador como evidencia). */
+export async function answerMySignature(id: string, input: unknown): Promise<ActionResult<SignatureAnswerResult>> {
+  return mutate((config) =>
+    zewaApi.post<SignatureAnswerResult>(
+      `${sessionPath(id)}/my-signature`,
+      parseInput(signatureAnswerSchema, input),
+      config,
+    ),
+  );
+}
+
