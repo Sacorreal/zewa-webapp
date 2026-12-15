@@ -5,7 +5,7 @@ import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { ApiError } from "@/lib/api/api-error";
 import { parseDocumentEdit, parseDocumentUpload } from "@/lib/actions/parse-document-upload";
 import { optionalFile, parseInput } from "@/lib/actions/parse-input";
-import { csvUploadBody } from "@/lib/api/csv-transfer.server";
+import { CSV_IMPORT_TIMEOUT_MS, csvUploadBody } from "@/lib/api/csv-transfer.server";
 import { zewaApi } from "@/lib/api/zewa-api.server";
 import type { CsvImportResult } from "@/lib/forms/csv-import";
 import type { UnitStructure } from "@/domains/property-structure/types/structure.types";
@@ -216,7 +216,10 @@ export async function importClientStructure(
     const body = csvUploadBody(formData);
     const result = await withAdminSession((config) =>
       zewaApi
-        .post<CsvImportResult>(`${CLIENTS_PATH}/${id}/structure/import`, body, config)
+        .post<CsvImportResult>(`${CLIENTS_PATH}/${id}/structure/import`, body, {
+          ...config,
+          timeout: CSV_IMPORT_TIMEOUT_MS,
+        })
         .then(({ data }) => data),
     );
     refreshAdminViews();

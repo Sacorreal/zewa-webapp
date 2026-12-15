@@ -2,7 +2,11 @@ import "server-only";
 import type { AxiosRequestConfig } from "axios";
 import { revalidatePath } from "next/cache";
 import { zewaApi } from "@/lib/api/zewa-api.server";
-import { csvAttachment, csvUploadBody } from "@/lib/api/csv-transfer.server";
+import {
+  CSV_IMPORT_TIMEOUT_MS,
+  csvAttachment,
+  csvUploadBody,
+} from "@/lib/api/csv-transfer.server";
 import type { CsvImportResult } from "@/lib/forms/csv-import";
 import { TENANT_SESSION } from "./session-tokens";
 import { requireTenantSession, withTenantSession } from "./tenant-session.server";
@@ -29,7 +33,9 @@ export async function importTenantCsv<T extends CsvImportResult = CsvImportResul
 ): Promise<T> {
   const body = csvUploadBody(formData);
   const result = await tenantCall((config) =>
-    zewaApi.post<T>(path, body, config).then(({ data }) => data),
+    zewaApi
+      .post<T>(path, body, { ...config, timeout: CSV_IMPORT_TIMEOUT_MS })
+      .then(({ data }) => data),
   );
   refreshTenantViews();
   return result;
