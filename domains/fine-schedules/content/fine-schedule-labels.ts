@@ -31,12 +31,14 @@ export const SANCTION_KIND_LABELS: Record<FineSanctionKind, string> = {
 export const BASE_LABELS: Record<FineBase, string> = {
   MONTHLY_FEE: "Cuota de expensa común de la unidad",
   FIXED_AMOUNT: "Valor fijo en pesos",
+  MINIMUM_WAGE: "Salario mínimo (SMMLV) del año de la imposición",
 };
 
 export const UNIT_LABELS: Record<FineUnit, string> = {
   INSTALLMENTS: "Cuotas",
   PERCENT: "% de la cuota",
   PESOS: "Pesos",
+  MINIMUM_WAGES: "Salarios mínimos (SMMLV)",
 };
 
 export const MEASURE_EXECUTION_LABELS: Record<MeasureExecution, string> = {
@@ -125,6 +127,8 @@ export function stepWording(step: FineStepDraft): string {
       return `${value} % de la cuota de expensa común`;
     case "PESOS":
       return `$ ${Number(value).toLocaleString("es-CO")}`;
+    case "MINIMUM_WAGES":
+      return `${value} ${value === "1" ? "salario mínimo" : "salarios mínimos"} (SMMLV)`;
   }
 }
 

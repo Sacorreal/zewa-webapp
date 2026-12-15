@@ -1,6 +1,12 @@
 "use server";
 
 import type { ContextDocument } from "@/domains/tenant-documents/types/tenant-document.types";
+import type { MinimumWage } from "../types/minimum-wage.types";
+import {
+  type MinimumWageInput,
+  minimumWageSchema,
+  minimumWageYearSchema,
+} from "../validations/minimum-wage.schema";
 import { documentIdSchema } from "@/domains/tenant-documents/validations/tenant-document.schema";
 import { type ActionResult, runAction } from "@/lib/actions/action-result";
 import { parseDocumentEdit, parseDocumentUpload } from "@/lib/actions/parse-document-upload";
@@ -12,6 +18,8 @@ import { revalidatePath } from "next/cache";
 
 /** Contexto global de ZEWA (solo SUPERADMIN). */
 const PLATFORM_DOCUMENTS_PATH = "/admin/context/documents";
+/** SMMLV por año: valor de referencia global del tasador de multas. */
+const MINIMUM_WAGES_PATH = "/admin/context/minimum-wages";
 /** Consulta de solo lectura desde la zona del conjunto. */
 const TENANT_PLATFORM_DOCUMENTS_PATH = "/tenant/platform-documents";
 
@@ -72,6 +80,34 @@ export async function removePlatformDocument(documentId: string): Promise<Action
     await withAdminSession((config) =>
       zewaApi.delete(`${PLATFORM_DOCUMENTS_PATH}/${documentId}`, config),
     );
+    refreshPlatformContextViews();
+  });
+}
+
+export async function listMinimumWages(): Promise<MinimumWage[]> {
+  await requireAdminSession();
+  return withAdminSession((config) =>
+    zewaApi.get<MinimumWage[]>(MINIMUM_WAGES_PATH, config).then(({ data }) => data),
+  );
+}
+
+export async function setMinimumWage(input: MinimumWageInput): Promise<ActionResult<MinimumWage>> {
+  return runAction(async () => {
+    const { year, amount } = parseInput(minimumWageSchema, input);
+    const saved = await withAdminSession((config) =>
+      zewaApi
+        .put<MinimumWage>(`${MINIMUM_WAGES_PATH}/${year}`, { amount }, config)
+        .then(({ data }) => data),
+    );
+    refreshPlatformContextViews();
+    return saved;
+  });
+}
+
+export async function removeMinimumWage(year: number): Promise<ActionResult<void>> {
+  return runAction(async () => {
+    const validYear = parseInput(minimumWageYearSchema, year);
+    await withAdminSession((config) => zewaApi.delete(`${MINIMUM_WAGES_PATH}/${validYear}`, config));
     refreshPlatformContextViews();
   });
 }

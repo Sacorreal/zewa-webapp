@@ -44,6 +44,9 @@ export function calculationWording(calculation: FineCalculation): CalculationWor
     details: [
       history,
       breakdown.equivalence,
+      ...(breakdown.minimumWage
+        ? [`SMMLV ${breakdown.minimumWage.year}: ${formatMonthlyFee(breakdown.minimumWage.amount)}`]
+        : []),
       ...(breakdown.modifiers.length ? [`Modificadores: ${breakdown.modifiers.map(modifierWording).join(", ")}`] : []),
       ...(breakdown.appliedCap ? [`Limitado por el ${CAP_LABELS[breakdown.appliedCap]}`] : []),
     ],

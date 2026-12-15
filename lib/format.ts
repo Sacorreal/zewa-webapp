@@ -73,3 +73,12 @@ export function formatFileSize(bytes: number): string {
   }
   return `${sizeFormatter.format(value)} ${BYTE_UNITS[unit]}`;
 }
+
+const PESOS_FORMATTER = new Intl.NumberFormat("es-CO", {
+  style: "currency",
+  currency: "COP",
+  maximumFractionDigits: 0,
+});
+
+/** Valor en pesos colombianos sin decimales («$ 1.750.905»). */
+export const formatPesos = (value: number): string => PESOS_FORMATTER.format(value);

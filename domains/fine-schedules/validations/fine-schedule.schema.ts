@@ -23,7 +23,23 @@ const RULE_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const UNITS_BY_BASE: Record<FineBase, readonly FineUnit[]> = {
   MONTHLY_FEE: ["INSTALLMENTS", "PERCENT"],
   FIXED_AMOUNT: ["PESOS"],
+  MINIMUM_WAGE: ["MINIMUM_WAGES"],
 };
+
+/** Unidades válidas del tope reglamentario para cada base (espejo de `CAP_UNITS_BY_BASE`). */
+export const CAP_UNITS_BY_BASE: Record<FineBase, readonly FineUnit[]> = {
+  MONTHLY_FEE: ["INSTALLMENTS", "PERCENT", "PESOS"],
+  FIXED_AMOUNT: ["PESOS"],
+  MINIMUM_WAGE: ["MINIMUM_WAGES", "PESOS"],
+};
+
+const CAP_UNIT_MESSAGES: Record<FineBase, string> = {
+  MONTHLY_FEE: "Con base en la cuota, el tope va en cuotas, porcentaje de la cuota o pesos.",
+  FIXED_AMOUNT: "Con base en valor fijo, el tope va en pesos.",
+  MINIMUM_WAGE: "Con base en SMMLV, el tope va en salarios mínimos o en pesos.",
+};
+
+const FINE_UNITS = ["INSTALLMENTS", "PERCENT", "PESOS", "MINIMUM_WAGES"] as const;
 
 /** Clave técnica a partir de un texto («Ruido nocturno» → «ruido-nocturno»). */
 export function toRuleKey(text: string): string {
@@ -54,7 +70,7 @@ const stepDraftSchema = z.object({
   fromOccurrence: z.string(),
   kind: z.enum(["MONEY", "MEASURE"]),
   value: z.string(),
-  unit: optional(["INSTALLMENTS", "PERCENT", "PESOS"]),
+  unit: optional(FINE_UNITS),
   measureDescription: z.string(),
   measureExecution: optional(["WITH_DURATION", "IMMEDIATE"]),
 });
@@ -78,7 +94,7 @@ const ruleDraftObject = z.object({
   conductName: z.string().trim().max(FINE_LIMITS.name, `Máximo ${FINE_LIMITS.name} caracteres.`),
   conductDescription: z.string().trim().max(FINE_LIMITS.description, `Máximo ${FINE_LIMITS.description} caracteres.`),
   sanctionKind: z.enum(["PECUNIARY", "NON_PECUNIARY"]),
-  base: optional(["MONTHLY_FEE", "FIXED_AMOUNT"]),
+  base: optional(["MONTHLY_FEE", "FIXED_AMOUNT", "MINIMUM_WAGE"]),
   steps: z.array(stepDraftSchema).max(FINE_LIMITS.steps, `Máximo ${FINE_LIMITS.steps} escalones.`),
   hasRecidivism: z.boolean(),
   windowMonths: z.string(),
@@ -87,7 +103,7 @@ const ruleDraftObject = z.object({
   modifiers: z.array(modifierDraftSchema).max(FINE_LIMITS.modifiers, `Máximo ${FINE_LIMITS.modifiers} modificadores.`),
   hasCap: z.boolean(),
   capValue: z.string(),
-  capUnit: optional(["INSTALLMENTS", "PERCENT", "PESOS"]),
+  capUnit: optional(FINE_UNITS),
   roundingMode: optional(["NEAREST", "UP", "DOWN"]),
   roundingMultiple: z.enum(["1", "100", "1000"]),
   basis: z.string().trim().max(FINE_LIMITS.basis, `Máximo ${FINE_LIMITS.basis} caracteres.`),
@@ -235,8 +251,8 @@ function ruleIssues(draft: FineRuleDraft): Issue[] {
     const value = parseNumber(draft.capValue);
     if (value === null || value <= 0) issues.push({ path: ["capValue"], message: "Escribe el tope." });
     if (!draft.capUnit) issues.push({ path: ["capUnit"], message: "Elige la unidad del tope." });
-    else if (draft.base === "FIXED_AMOUNT" && draft.capUnit !== "PESOS") {
-      issues.push({ path: ["capUnit"], message: "Con base en valor fijo, el tope va en pesos." });
+    else if (draft.base && !CAP_UNITS_BY_BASE[draft.base].includes(draft.capUnit)) {
+      issues.push({ path: ["capUnit"], message: CAP_UNIT_MESSAGES[draft.base] });
     }
   }
   if (draft.origin === "AGENT" && !draft.citations.length) {

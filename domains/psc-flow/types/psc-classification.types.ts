@@ -22,6 +22,8 @@ export interface FineBreakdown {
   precedents: CountedPrecedent[];
   step: MonetaryStep;
   monthlyFee: number;
+  /** SMMLV del año de la imposición, si la regla lo usa. */
+  minimumWage?: { year: number; amount: number } | null;
   stepAmount: number;
   modifiers: Omit<FineModifier, "citations">[];
   modifiersPercent: number;

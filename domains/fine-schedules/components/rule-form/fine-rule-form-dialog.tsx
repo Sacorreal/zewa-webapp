@@ -24,7 +24,12 @@ import {
   UNIT_LABELS,
 } from "../../content/fine-schedule-labels";
 import type { FineProcessType, FineRule } from "../../types/fine-schedule.types";
-import { FINE_LIMITS, type FineRuleDraft, fineRuleDraftSchema } from "../../validations/fine-schedule.schema";
+import {
+  CAP_UNITS_BY_BASE,
+  FINE_LIMITS,
+  type FineRuleDraft,
+  fineRuleDraftSchema,
+} from "../../validations/fine-schedule.schema";
 import { DraftCitations } from "./draft-citations";
 import { choicesOf, DraftCheckbox, DraftInput, DraftSelect, DraftTextarea, type DraftControl } from "./draft-fields";
 import { RuleModifiersFields } from "./rule-modifiers-fields";
@@ -66,11 +71,12 @@ export function FineRuleFormDialog({
     values: initial,
   });
   const { control, handleSubmit, getValues, setError } = form;
-  const [processType, sanctionKind, hasRecidivism, hasCap, roundingMode, requirement, origin] = useWatch({
+  const [processType, sanctionKind, base, hasRecidivism, hasCap, roundingMode, requirement, origin] = useWatch({
     control,
     name: [
       "processType",
       "sanctionKind",
+      "base",
       "hasRecidivism",
       "hasCap",
       "roundingMode",
@@ -142,7 +148,17 @@ export function FineRuleFormDialog({
                 hint="Pecuniaria si al menos un escalón es una multa en dinero."
               />
               {pecuniary && (
-                <DraftSelect control={control} name="base" label="Base del cálculo" choices={choicesOf(BASE_LABELS)} />
+                <DraftSelect
+                  control={control}
+                  name="base"
+                  label="Base del cálculo"
+                  choices={choicesOf(BASE_LABELS)}
+                  hint={
+                    base === "MINIMUM_WAGE"
+                      ? "Se usa el SMMLV que registra ZEWA para el año en que se impone la multa. El tope legal sigue siendo de dos cuotas de la unidad."
+                      : undefined
+                  }
+                />
               )}
             </div>
             <RuleStepsFields control={control} />
@@ -187,7 +203,12 @@ export function FineRuleFormDialog({
               {hasCap && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DraftInput control={control} name="capValue" label="Tope" type="number" />
-                  <DraftSelect control={control} name="capUnit" label="Unidad del tope" choices={choicesOf(UNIT_LABELS)} />
+                  <DraftSelect
+                    control={control}
+                    name="capUnit"
+                    label="Unidad del tope"
+                    choices={choicesOf(UNIT_LABELS).filter(({ value }) => !base || CAP_UNITS_BY_BASE[base].includes(value))}
+                  />
                 </div>
               )}
               <div className="grid gap-4 sm:grid-cols-2">

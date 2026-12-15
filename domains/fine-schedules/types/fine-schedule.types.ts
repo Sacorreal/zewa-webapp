@@ -2,8 +2,8 @@
 
 export type FineProcessType = "IPA" | "PSC";
 export type FineSanctionKind = "PECUNIARY" | "NON_PECUNIARY";
-export type FineBase = "MONTHLY_FEE" | "FIXED_AMOUNT";
-export type FineUnit = "INSTALLMENTS" | "PERCENT" | "PESOS";
+export type FineBase = "MONTHLY_FEE" | "FIXED_AMOUNT" | "MINIMUM_WAGE";
+export type FineUnit = "INSTALLMENTS" | "PERCENT" | "PESOS" | "MINIMUM_WAGES";
 export type MeasureExecution = "WITH_DURATION" | "IMMEDIATE";
 export type RecidivismSubject = "UNIT" | "OWNER" | "RESPONDENT";
 export type RecidivismScope = "SAME_CONDUCT" | "SAME_PROCESS_TYPE" | "ANY_SANCTION";

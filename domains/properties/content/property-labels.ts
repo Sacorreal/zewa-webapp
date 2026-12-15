@@ -1,4 +1,5 @@
 import type { Labeled } from "@/components/shared/status-pill";
+import { formatPesos } from "@/lib/format";
 import type {
   DocumentType,
   OccupantStatus,
@@ -52,12 +53,5 @@ export const formatCoefficient = (value: number | null) =>
 export const formatParking = ({ number, coefficient }: PropertyParking) =>
   coefficient === null ? number : `${number} · ${formatCoefficient(coefficient)}`;
 
-const pesosFormatter = new Intl.NumberFormat("es-CO", {
-  style: "currency",
-  currency: "COP",
-  maximumFractionDigits: 0,
-});
-
 /** Expensa común mensual en pesos. */
-export const formatMonthlyFee = (value: number | null) =>
-  value === null ? "Sin registrar" : pesosFormatter.format(value);
+export const formatMonthlyFee = (value: number | null) => (value === null ? "Sin registrar" : formatPesos(value));

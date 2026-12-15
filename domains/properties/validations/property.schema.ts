@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { paginationQueryShape } from "@/lib/api/paginated";
+import { parsePesos } from "@/lib/validation/pesos";
 import { PROPERTY_OCCUPANCIES, PROPERTY_STATUSES } from "../types/property.types";
 
 export const MAX_COEFFICIENT = 100;
@@ -31,18 +32,9 @@ const coefficientField = z
       .nullable(),
   );
 
-/** Pesos enteros con separador de miles opcional, como el CSV (`$ 350.000` → 350000); vacío → `null`. */
-const PESOS_PATTERN = /^(\d+|\d{1,3}(\.\d{3})+|\d{1,3}(,\d{3})+)$/;
-const toPesos = (value: string | number | null): number | null => {
-  if (typeof value !== "string") return value;
-  const cleaned = value.replace("$", "").replace(/\s+/g, "");
-  if (cleaned === "") return null;
-  return PESOS_PATTERN.test(cleaned) ? Number(cleaned.replace(/[.,]/g, "")) : Number.NaN;
-};
-
 const monthlyFeeField = z
   .union([z.string(), z.number(), z.null()])
-  .transform(toPesos)
+  .transform(parsePesos)
   .pipe(
     z
       .number({ message: MONTHLY_FEE_FORMAT })
