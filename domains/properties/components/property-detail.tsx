@@ -38,6 +38,10 @@ export function PropertyDetail({ property, vehicles, pets, scheme }: PropertyDet
   const label = formatUnitLocation(scheme, property);
   const occupantsOf = (relation: PropertyRelation) =>
     property.occupants.filter((occupant) => occupant.relation === relation);
+  const residents = occupantsOf("RESIDENT");
+  const ownersNotResiding = occupantsOf("OWNER").filter(
+    (owner) => !residents.some((resident) => resident.email === owner.email),
+  );
 
   return (
     <>
@@ -104,8 +108,9 @@ export function PropertyDetail({ property, vehicles, pets, scheme }: PropertyDet
         <OccupantsSection
           propertyId={property.id}
           relation="RESIDENT"
-          occupants={occupantsOf("RESIDENT")}
+          occupants={residents}
           lockedReason={property.occupancy === "VACANT" ? RESIDENTS_LOCKED : undefined}
+          copyCandidates={ownersNotResiding}
         />
         <VehiclesSection propertyId={property.id} vehicles={vehicles} />
         <PetsSection propertyId={property.id} pets={pets} />

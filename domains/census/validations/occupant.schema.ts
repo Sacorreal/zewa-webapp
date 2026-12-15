@@ -3,7 +3,9 @@ import {
   DOCUMENT_TYPES,
   HOUSEHOLD_KINSHIPS,
   OCCUPANT_STATUSES,
+  type Occupant,
   PROPERTY_RELATIONS,
+  type PropertyRelation,
 } from "@/domains/properties/types/property.types";
 import { paginationQueryShape } from "@/lib/api/paginated";
 import { todayInColombia } from "@/lib/format";
@@ -79,6 +81,32 @@ export type MemberProfileFormValues = z.input<typeof memberProfileSchema>;
 export type MemberProfileInput = z.output<typeof memberProfileSchema>;
 export type OccupantFormValues = z.input<typeof occupantFormSchema>;
 export type OccupantFormInput = z.output<typeof occupantFormSchema>;
+
+/**
+ * Valores del formulario a partir de una persona del censo. Con otra
+ * `relation` sirve para registrarla de nuevo en el inmueble (p. ej. el
+ * propietario que también reside en él) sin volver a escribir sus datos.
+ */
+export function occupantFormValuesOf(
+  occupant: Occupant,
+  relation: PropertyRelation = occupant.relation,
+): OccupantFormValues {
+  const sameRelation = relation === occupant.relation;
+  return {
+    firstName: occupant.firstName ?? "",
+    lastName: occupant.lastName ?? "",
+    documentType: occupant.documentType ?? "",
+    documentNumber: occupant.documentNumber ?? "",
+    phone: occupant.phone ?? "",
+    landlinePhone: occupant.landlinePhone ?? "",
+    alternatePhone: occupant.alternatePhone ?? "",
+    birthDate: occupant.birthDate ?? "",
+    arrivalOn: sameRelation ? (occupant.arrivalOn ?? "") : "",
+    kinship: sameRelation ? (occupant.kinship ?? "") : "",
+    email: occupant.email,
+    relation,
+  };
+}
 
 export const occupantIdSchema = z.uuid();
 

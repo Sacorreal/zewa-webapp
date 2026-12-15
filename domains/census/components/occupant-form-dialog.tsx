@@ -38,6 +38,7 @@ import {
   type OccupantFormInput,
   type OccupantFormValues,
   occupantFormSchema,
+  occupantFormValuesOf,
 } from "../validations/occupant.schema";
 
 /**
@@ -73,21 +74,7 @@ function initialValues(props: OccupantFormDialogProps): OccupantFormValues {
       relation: props.mode === "create" ? props.relation : "OWNER",
     };
   }
-  const { occupant } = props;
-  return {
-    firstName: occupant.firstName ?? "",
-    lastName: occupant.lastName ?? "",
-    documentType: occupant.documentType ?? "",
-    documentNumber: occupant.documentNumber ?? "",
-    phone: occupant.phone ?? "",
-    landlinePhone: occupant.landlinePhone ?? "",
-    alternatePhone: occupant.alternatePhone ?? "",
-    birthDate: occupant.birthDate ?? "",
-    arrivalOn: occupant.arrivalOn ?? "",
-    kinship: occupant.kinship ?? "",
-    email: occupant.email,
-    relation: occupant.relation,
-  };
+  return occupantFormValuesOf(props.occupant);
 }
 
 /** Alta de un propietario, arrendatario o residente en un inmueble, o edición de sus datos. */

@@ -11,6 +11,7 @@ import {
   occupantName,
   occupantPhones,
 } from "../content/census-labels";
+import { CopyOccupantsActions } from "./copy-occupants-actions";
 import { OccupantFormDialog } from "./occupant-form-dialog";
 import { RemoveOccupantButton } from "./remove-occupant-button";
 
@@ -20,6 +21,8 @@ interface OccupantsSectionProps {
   occupants: Occupant[];
   /** Mensaje en lugar del alta (p. ej. arrendatarios en un inmueble no arrendado). */
   lockedReason?: string;
+  /** Personas del inmueble con otra relación que se registran aquí con un clic (p. ej. propietarios como residentes). */
+  copyCandidates?: Occupant[];
 }
 
 /** Propietarios, arrendatarios o residentes de un inmueble, con alta, edición y retiro. */
@@ -28,6 +31,7 @@ export function OccupantsSection({
   relation,
   occupants,
   lockedReason,
+  copyCandidates = [],
 }: OccupantsSectionProps) {
   const { plural } = RELATION_LABELS[relation];
 
@@ -45,7 +49,11 @@ export function OccupantsSection({
         )}
       </div>
 
-      {lockedReason && <p className="text-sm text-ink-soft">{lockedReason}</p>}
+      {lockedReason ? (
+        <p className="text-sm text-ink-soft">{lockedReason}</p>
+      ) : (
+        <CopyOccupantsActions propertyId={propertyId} relation={relation} candidates={copyCandidates} />
+      )}
 
       {occupants.length === 0 && !lockedReason ? (
         <p className="text-sm text-ink-soft">Aún no hay {plural.toLowerCase()} registrados.</p>
