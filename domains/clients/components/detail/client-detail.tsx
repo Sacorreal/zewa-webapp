@@ -101,7 +101,7 @@ export function ClientDetail({ client, structure }: { client: ClientDetailData; 
       </div>
 
       <Panel title="Estructura del conjunto">
-        <ClientStructurePanel clientId={client.id} structure={structure} />
+        <ClientStructurePanel clientId={client.id} structure={structure} parkingsPerUnit={client.parkingsPerUnit} />
       </Panel>
 
       <Panel title="Documentos de contexto para el agente de IA">

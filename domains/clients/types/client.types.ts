@@ -17,6 +17,8 @@ export interface ClientSummary {
   /** Sigla (NDP); `null` en conjuntos registrados antes de existir. */
   code: string | null;
   locationScheme: UnitLocationScheme;
+  /** Máximo de parqueaderos privados por unidad (columnas del CSV de estructura). */
+  parkingsPerUnit: number;
   logoUrl: string | null;
   administratorEmail: string | null;
   status: ClientStatus;

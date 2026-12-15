@@ -2,6 +2,7 @@ import type { Labeled } from "@/components/shared/status-pill";
 import type {
   DocumentType,
   OccupantStatus,
+  PropertyParking,
   PropertyOccupancy,
   PropertyRelation,
   PropertyStatus,
@@ -46,6 +47,10 @@ const coefficientFormatter = new Intl.NumberFormat("es-CO", { maximumFractionDig
 /** Coeficiente de copropiedad en porcentaje. */
 export const formatCoefficient = (value: number | null) =>
   value === null ? "Sin registrar" : `${coefficientFormatter.format(value)} %`;
+
+/** «P-12 · 0,05 %» o, sin coeficiente, «P-12». */
+export const formatParking = ({ number, coefficient }: PropertyParking) =>
+  coefficient === null ? number : `${number} · ${formatCoefficient(coefficient)}`;
 
 const pesosFormatter = new Intl.NumberFormat("es-CO", {
   style: "currency",

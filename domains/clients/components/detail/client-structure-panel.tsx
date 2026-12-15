@@ -21,7 +21,13 @@ import { importClientStructure } from "../../services/clients.actions";
  * fuente de los selectores de unidad. Solo el SUPERADMIN agrega unidades (CSV)
  * o retira las que no tienen personas ni poderes registrados.
  */
-export function ClientStructurePanel({ clientId, structure }: { clientId: string; structure: UnitStructure }) {
+interface ClientStructurePanelProps {
+  clientId: string;
+  structure: UnitStructure;
+  parkingsPerUnit: number;
+}
+
+export function ClientStructurePanel({ clientId, structure, parkingsPerUnit }: ClientStructurePanelProps) {
   const [removing, setRemoving] = useState<UnitSelection | null>(null);
   const { scheme, sections } = structure;
   const remove = useRemoveStructureUnit(clientId, scheme);
@@ -42,10 +48,10 @@ export function ClientStructurePanel({ clientId, structure }: { clientId: string
         </p>
         <CsvImportDialog
           title="Cargar estructura"
-          description="Agrega unidades a la estructura. Las que ya existen no se duplican."
+          description="Agrega unidades y completa las existentes: la celda vacía conserva el dato y, si la fila trae parqueaderos, reemplazan los de la unidad."
           action={importClientStructure.bind(null, clientId)}
           templateHref={clientStructureTemplateHref(clientId)}
-          columns={structureCsvColumns(scheme)}
+          columns={structureCsvColumns(scheme, parkingsPerUnit)}
           itemsLabel={unitsPlural}
         />
       </div>

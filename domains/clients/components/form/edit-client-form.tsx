@@ -12,6 +12,8 @@ import { FormActions, FormSection } from "@/components/shared/form-layout";
 import { LogoField } from "@/components/shared/logo-field";
 import { UnitLocationSchemeFields } from "@/domains/property-structure/components/unit-location-scheme-fields";
 import { unitLocationSchemeInput } from "@/lib/forms/unit-location-scheme";
+import { parkingsPerUnitInput } from "@/lib/forms/parkings-per-unit";
+import { ParkingsPerUnitField } from "./parkings-per-unit-field";
 
 const LEVELS_LOCKED =
   "El conjunto ya tiene unidades registradas: solo se pueden cambiar los nombres, no agregar ni quitar la agrupación.";
@@ -37,6 +39,7 @@ export function EditClientForm({ client, hasUnits }: EditClientFormProps) {
       taxId: client.taxId,
       code: client.code ?? "",
       location: unitLocationSchemeInput(client.locationScheme),
+      parkingsPerUnit: parkingsPerUnitInput(client.parkingsPerUnit),
       removeLogo: false,
     },
   });
@@ -80,6 +83,11 @@ export function EditClientForm({ client, hasUnits }: EditClientFormProps) {
           errors={errors.location}
           disabled={pending}
           levelsLockedReason={hasUnits ? LEVELS_LOCKED : undefined}
+        />
+        <ParkingsPerUnitField
+          registration={register("parkingsPerUnit")}
+          error={errors.parkingsPerUnit?.message}
+          disabled={pending}
         />
       </FormSection>
 

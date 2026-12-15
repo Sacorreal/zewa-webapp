@@ -10,6 +10,7 @@ import { zewaApi } from "@/lib/api/zewa-api.server";
 import type { CsvImportResult } from "@/lib/forms/csv-import";
 import type { UnitStructure } from "@/domains/property-structure/types/structure.types";
 import { appendUnitLocationScheme, readUnitLocationScheme } from "@/lib/forms/unit-location-scheme";
+import { PARKINGS_PER_UNIT_FIELD, readParkingsPerUnit } from "@/lib/forms/parkings-per-unit";
 import { appendNamedDocuments, readNamedDocuments } from "@/lib/forms/named-documents";
 import { requireAdminSession, withAdminSession } from "@/lib/auth/admin-session.server";
 import type {
@@ -97,6 +98,7 @@ export async function createClient(formData: FormData): Promise<ActionResult<Cli
       logo: optionalFile(formData.get("logo")),
       documents: readNamedDocuments(formData),
       location: readUnitLocationScheme(formData),
+      parkingsPerUnit: readParkingsPerUnit(formData),
       structure: formData.get("structure"),
     });
 
@@ -109,6 +111,7 @@ export async function createClient(formData: FormData): Promise<ActionResult<Cli
     body.set("structure", input.structure);
     appendNamedDocuments(body, input.documents);
     appendUnitLocationScheme(body, input.location);
+    body.set(PARKINGS_PER_UNIT_FIELD, input.parkingsPerUnit);
 
     const created = await withAdminSession((config) =>
       zewaApi.post<ClientCreated>(CLIENTS_PATH, body, config).then(({ data }) => data),
@@ -129,6 +132,7 @@ export async function updateClient(
       taxId: formData.get("taxId"),
       code: formData.get("code"),
       location: readUnitLocationScheme(formData),
+      parkingsPerUnit: readParkingsPerUnit(formData),
       logo: optionalFile(formData.get("logo")),
       removeLogo: formData.get("removeLogo") === "true",
     });
@@ -138,6 +142,7 @@ export async function updateClient(
     body.set("taxId", input.taxId);
     body.set("code", input.code);
     appendUnitLocationScheme(body, input.location);
+    body.set(PARKINGS_PER_UNIT_FIELD, input.parkingsPerUnit);
     if (input.logo) body.set("logo", input.logo);
     else if (input.removeLogo) body.set("removeLogo", "true");
 

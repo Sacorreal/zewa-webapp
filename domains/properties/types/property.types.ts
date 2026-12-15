@@ -16,12 +16,20 @@ export const DOCUMENT_TYPES = ["CC", "CE", "TI", "PA", "PPT", "NIT"] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 /** Inmueble del conjunto (`GET /tenant/properties`). El estado lo deriva zewa-api. */
+export interface PropertyParking {
+  number: string;
+  /** Coeficiente en porcentaje; `null` si no se registró. */
+  coefficient: number | null;
+}
+
 export interface Property {
   id: string;
   section: string | null;
   unit: string;
   /** `null` mientras el administrador no lo registra. */
   coefficient: number | null;
+  /** Parqueaderos privados de la unidad; los registra ZEWA con la estructura del conjunto. */
+  parkings: PropertyParking[];
   /** Expensa común mensual en pesos; `null` mientras el administrador no la registra. */
   monthlyFee: number | null;
   occupancy: PropertyOccupancy | null;

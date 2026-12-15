@@ -7,6 +7,7 @@ import { TENANT_ROUTES } from "@/domains/tenant-dashboard/content/tenant-routes"
 import {
   PROPERTY_STATUS_LABELS,
   formatCoefficient,
+  formatParking,
   formatMonthlyFee,
 } from "../content/property-labels";
 import { formatUnitLocation } from "@/domains/property-structure/content/unit-location";
@@ -41,11 +42,24 @@ export function PropertyDetail({ property, scheme }: { property: PropertyDetailD
         actions={<PropertyFormDialog property={property} label={label} />}
       />
 
-      <section className="grid gap-5 rounded-card border border-line bg-white p-5 shadow-card sm:grid-cols-2 sm:p-6 xl:grid-cols-4">
+      <section className="grid gap-5 rounded-card border border-line bg-white p-5 shadow-card sm:grid-cols-2 sm:p-6 lg:grid-cols-3 xl:grid-cols-5">
         <Fact label="Coeficiente">
           <span className="font-heading text-xl font-bold text-navy tabular-nums">
             {formatCoefficient(property.coefficient)}
           </span>
+        </Fact>
+        <Fact label={property.parkings.length > 1 ? "Parqueaderos" : "Parqueadero"}>
+          {property.parkings.length === 0 ? (
+            <span className="font-heading text-xl font-bold text-navy">Sin parqueadero</span>
+          ) : (
+            <ul className="flex flex-col gap-0.5">
+              {property.parkings.map((parking) => (
+                <li key={parking.number} className="font-heading text-base font-bold text-navy tabular-nums">
+                  {formatParking(parking)}
+                </li>
+              ))}
+            </ul>
+          )}
         </Fact>
         <Fact label="Expensa común">
           <span className="font-heading text-xl font-bold text-navy tabular-nums">

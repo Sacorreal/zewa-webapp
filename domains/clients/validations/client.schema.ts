@@ -7,6 +7,7 @@ import { nitField } from "@/lib/validation/nit";
 import { tenantCodeField } from "@/lib/validation/tenant-code";
 import { namedDocumentsField } from "@/lib/validation/document";
 import { unitLocationSchemeSchema } from "@/lib/validation/unit-location";
+import { parkingsPerUnitField } from "@/lib/validation/parkings-per-unit";
 import { CLIENT_SORTS, CLIENT_STATUSES } from "../types/client.types";
 
 export const CLIENT_NAME_MAX_LENGTH = 150;
@@ -28,6 +29,8 @@ export const createClientSchema = z.object({
   documents: namedDocumentsField,
   /** Cómo se nombran agrupación y unidad; define las columnas del CSV de estructura. */
   location: unitLocationSchemeSchema,
+  /** Máximo de parqueaderos por unidad; define las columnas de parqueaderos del CSV. */
+  parkingsPerUnit: parkingsPerUnitField,
   /** Unidades del conjunto (CSV con las columnas del esquema): crea sus inmuebles. */
   structure: csvFileSchema,
 });
@@ -37,6 +40,7 @@ export const updateClientSchema = z.object({
   taxId: taxIdSchema,
   code: tenantCodeField,
   location: unitLocationSchemeSchema,
+  parkingsPerUnit: parkingsPerUnitField,
   logo: logoFileField,
   removeLogo: z.boolean(),
 });

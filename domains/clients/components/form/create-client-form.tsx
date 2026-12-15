@@ -15,27 +15,18 @@ import { LogoField } from "@/components/shared/logo-field";
 import { ContextDocumentsFields } from "./context-documents-fields";
 import { DocumentFileField } from "@/components/shared/document-file-field";
 import { CSV_ACCEPT_ATTRIBUTE } from "@/lib/forms/csv-import";
-import { newStructureTemplateHref } from "../../content/structure-import";
+import { newStructureTemplateHref, structureHint } from "../../content/structure-import";
 import { UnitLocationSchemeFields } from "@/domains/property-structure/components/unit-location-scheme-fields";
 import {
-  csvColumnKey,
   DEFAULT_UNIT_LOCATION_SCHEME,
   lowerLabel,
   pluralLabel,
 } from "@/domains/property-structure/content/unit-location";
 import { unitLocationSchemeInput } from "@/lib/forms/unit-location-scheme";
-import type { UnitLocationSchemeInput } from "@/lib/validation/unit-location";
+import { parkingsPerUnitInput } from "@/lib/forms/parkings-per-unit";
+import { ParkingsPerUnitField } from "./parkings-per-unit-field";
 
 const EMAIL_HINT = "Recibirá la invitación para activar su cuenta de administrador.";
-
-/** «CSV con las columnas manzana;casa, una fila por unidad (máximo 2 MB).» */
-function structureHint({ grouped, sectionLabel, unitLabel }: UnitLocationSchemeInput): string {
-  const columns = [grouped ? sectionLabel : "", unitLabel]
-    .map((label) => csvColumnKey(label))
-    .filter(Boolean)
-    .join(";");
-  return `CSV con las columnas ${columns}, una fila por unidad (máximo 2 MB).`;
-}
 
 export function CreateClientForm() {
   const createClient = useCreateClient();
@@ -54,9 +45,11 @@ export function CreateClientForm() {
       administratorEmail: "",
       documents: [],
       location: unitLocationSchemeInput(DEFAULT_UNIT_LOCATION_SCHEME),
+      parkingsPerUnit: parkingsPerUnitInput(),
     },
   });
   const location = useWatch({ control, name: "location" });
+  const parkingsPerUnit = useWatch({ control, name: "parkingsPerUnit" });
 
   if (createClient.data) {
     return (
@@ -98,11 +91,18 @@ export function CreateClientForm() {
 
       <FormSection title="Estructura del conjunto">
         <UnitLocationSchemeFields control={control} errors={errors.location} disabled={pending} />
+        <ParkingsPerUnitField
+          registration={register("parkingsPerUnit")}
+          error={errors.parkingsPerUnit?.message}
+          disabled={pending}
+        />
         <p className="text-sm text-ink-soft">
-          Las unidades del conjunto crean sus inmuebles y son la única fuente de los selectores de unidad. La plantilla
-          usa los nombres elegidos arriba.{" "}
+          Las unidades del conjunto crean sus inmuebles y son la única fuente de los selectores de unidad. Opcionalmente,
+          cada fila puede traer el coeficiente y la expensa común de la unidad y el número y coeficiente de cada
+          parqueadero; el administrador del conjunto podrá editarlos después. La plantilla usa
+          los nombres y la cantidad de parqueaderos elegidos arriba.{" "}
           <a
-            href={newStructureTemplateHref(location)}
+            href={newStructureTemplateHref(location, parkingsPerUnit)}
             className="font-medium text-petrol underline-offset-4 hover:underline"
           >
             Descargar plantilla
@@ -114,7 +114,7 @@ export function CreateClientForm() {
           render={({ field, fieldState }) => (
             <DocumentFileField
               label={`Archivo de ${lowerLabel(pluralLabel(location.unitLabel || "Unidad"))}`}
-              hint={structureHint(location)}
+              hint={structureHint(location, parkingsPerUnit)}
               placeholder="Elige el archivo .csv"
               accept={CSV_ACCEPT_ATTRIBUTE}
               file={field.value}

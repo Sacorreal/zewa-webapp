@@ -2,7 +2,8 @@ import { unitLocationCsvColumns } from "@/domains/property-structure/content/uni
 import type { UnitLocationScheme } from "@/domains/property-structure/types/structure.types";
 import type { CsvColumnHelp } from "@/lib/forms/csv-import";
 
-const MONTHLY_FEE_COLUMN: CsvColumnHelp = {
+/** Expensa común: la comparten la carga de inmuebles (administrador) y la de estructura (ZEWA). */
+export const MONTHLY_FEE_COLUMN: CsvColumnHelp = {
   key: "expensa_comun",
   required: false,
   description:
