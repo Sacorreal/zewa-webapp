@@ -4,6 +4,7 @@ import { type Control, Controller, type FieldErrors, type UseFormRegister, useWa
 import { ChoiceSelect } from "@/components/shared/choice-select";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Input } from "@/components/ui/input";
+import { RELATION_LABELS } from "@/domains/properties/content/property-labels";
 import { PropertyUnitSelect } from "@/domains/property-structure/components/property-unit-select";
 import type { UnitSelection } from "@/domains/property-structure/types/structure.types";
 import { INCIDENT_TIME_LABELS, REPORT_SOURCE_LABELS } from "../content/psc-labels";
@@ -194,7 +195,7 @@ export function AffectedPartyFields({
                   id="psc-affected-person"
                   choices={(occupants ?? []).map(({ membershipId, name, relation }) => ({
                     value: membershipId,
-                    label: `${name} (${relation === "OWNER" ? "propietario" : "arrendatario"})`,
+                    label: `${name} (${RELATION_LABELS[relation].singular.toLowerCase()})`,
                   }))}
                   value={field.value || null}
                   onChange={field.onChange}

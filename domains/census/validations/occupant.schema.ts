@@ -1,12 +1,15 @@
 import { z } from "zod";
 import {
   DOCUMENT_TYPES,
+  HOUSEHOLD_KINSHIPS,
   OCCUPANT_STATUSES,
   PROPERTY_RELATIONS,
 } from "@/domains/properties/types/property.types";
 import { paginationQueryShape } from "@/lib/api/paginated";
+import { todayInColombia } from "@/lib/format";
 import { optionalPhoneField } from "@/lib/validation/contact";
 import { emailField } from "@/lib/validation/credentials";
+import { relationHas } from "../content/relation-details";
 
 export const MEMBER_PROFILE_LIMITS = { firstName: 100, lastName: 100, documentNumber: 30 } as const;
 const SEARCH_MAX_LENGTH = 100;
@@ -49,14 +52,33 @@ export const memberProfileSchema = z
   .object(memberProfileShape)
   .refine(requireDocumentType, DOCUMENT_TYPE_REQUIRED);
 
-export const registerOccupantSchema = z
-  .object({ ...memberProfileShape, email: emailField, relation: z.enum(PROPERTY_RELATIONS) })
+/** Fecha opcional (`<input type="date">`, vacía = sin dato) que no puede ser futura. */
+const pastDateField = (label: string) =>
+  z.string().refine((value) => value === "" || value <= todayInColombia(), `${label} no puede ser una fecha futura.`);
+
+/** Datos del formato del censo: teléfonos adicionales, nacimiento y, según la relación, llegada y parentesco. */
+const censusDetailsShape = {
+  landlinePhone: optionalPhoneField,
+  alternatePhone: optionalPhoneField,
+  birthDate: pastDateField("La fecha de nacimiento"),
+  arrivalOn: pastDateField("La fecha de llegada"),
+  kinship: z.enum(HOUSEHOLD_KINSHIPS).or(z.literal("")),
+};
+
+/** Alta y edición de una persona del censo (en edición, correo y relación no cambian). */
+export const occupantFormSchema = z
+  .object({
+    ...memberProfileShape,
+    ...censusDetailsShape,
+    email: emailField,
+    relation: z.enum(PROPERTY_RELATIONS),
+  })
   .refine(requireDocumentType, DOCUMENT_TYPE_REQUIRED);
 
 export type MemberProfileFormValues = z.input<typeof memberProfileSchema>;
 export type MemberProfileInput = z.output<typeof memberProfileSchema>;
-export type RegisterOccupantFormValues = z.input<typeof registerOccupantSchema>;
-export type RegisterOccupantInput = z.output<typeof registerOccupantSchema>;
+export type OccupantFormValues = z.input<typeof occupantFormSchema>;
+export type OccupantFormInput = z.output<typeof occupantFormSchema>;
 
 export const occupantIdSchema = z.uuid();
 
@@ -68,6 +90,22 @@ export const censusListQuerySchema = z.object({
 });
 
 export type CensusListQuery = z.infer<typeof censusListQuerySchema>;
+
+/**
+ * Cuerpo del censo para zewa-api: perfil, teléfonos y nacimiento, y solo los
+ * datos que admite la relación (los demás viajan como `null`).
+ */
+export function toOccupantPayload(input: OccupantFormInput) {
+  const { relation, landlinePhone, alternatePhone, birthDate, arrivalOn, kinship } = input;
+  return {
+    ...toProfilePayload(input),
+    landlinePhone: landlinePhone || null,
+    alternatePhone: alternatePhone || null,
+    birthDate: birthDate || null,
+    arrivalOn: relationHas(relation, "arrivalOn") ? arrivalOn || null : null,
+    kinship: relationHas(relation, "kinship") ? kinship || null : null,
+  };
+}
 
 /** Al API: lo vacío viaja como `null` (sin documento o sin teléfono). */
 export function toProfilePayload({

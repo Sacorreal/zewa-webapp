@@ -25,6 +25,14 @@ export function formatCalendarDate(value: string | null | undefined): string {
   return value ? calendarDateFormatter.format(new Date(`${value}T00:00:00Z`)) : "—";
 }
 
+/** Años cumplidos hoy (en Colombia) de quien nació en `birthDate` (`AAAA-MM-DD`). */
+export function ageFrom(birthDate: string): number {
+  const [year, month, day] = birthDate.split("-").map(Number);
+  const [todayYear, todayMonth, todayDay] = todayInColombia().split("-").map(Number);
+  const hadBirthday = todayMonth > month || (todayMonth === month && todayDay >= day);
+  return todayYear - year - (hadBirthday ? 0 : 1);
+}
+
 /** Hoy en Colombia, como `AAAA-MM-DD` (valor por defecto de un `<input type="date">`). */
 export function todayInColombia(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());

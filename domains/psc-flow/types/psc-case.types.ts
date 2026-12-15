@@ -1,3 +1,4 @@
+import type { PropertyRelation } from "@/domains/properties/types/property.types";
 import type { SanctionProcessStatus, SanctionProcessType } from "@/domains/sanction-processes/types/sanction-process.types";
 import type { CouncilAuthorityBasis } from "@/domains/sanction-settings/types/sanction-settings.types";
 import type { ClassificationConfirmation } from "./psc-classification.types";
@@ -44,7 +45,7 @@ export interface PscUnit {
   monthlyFee: number | null;
   requirements: PscRequirements;
   respondents: PscRespondents;
-  occupants: (PscPerson & { relation: "OWNER" | "LESSEE" })[];
+  occupants: (PscPerson & { relation: PropertyRelation })[];
   previousCases: { id: string; code: string }[];
   /** Expedientes CONCILIADOS de la unidad, para un hecho por acuerdo incumplido. */
   conciliatedCases: { id: string; code: string }[];

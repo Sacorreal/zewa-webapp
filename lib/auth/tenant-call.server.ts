@@ -23,10 +23,13 @@ export function refreshTenantViews(): void {
 }
 
 /** Envía a zewa-api el CSV de una carga masiva (campo `file`). */
-export async function importTenantCsv(path: string, formData: FormData): Promise<CsvImportResult> {
+export async function importTenantCsv<T extends CsvImportResult = CsvImportResult>(
+  path: string,
+  formData: FormData,
+): Promise<T> {
   const body = csvUploadBody(formData);
   const result = await tenantCall((config) =>
-    zewaApi.post<CsvImportResult>(path, body, config).then(({ data }) => data),
+    zewaApi.post<T>(path, body, config).then(({ data }) => data),
   );
   refreshTenantViews();
   return result;

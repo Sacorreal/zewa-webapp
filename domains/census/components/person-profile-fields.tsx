@@ -36,6 +36,8 @@ interface PersonProfileFieldsProps<T extends FieldValues & PersonProfileValues> 
   idPrefix: string;
   /** En edición el correo identifica a la persona y no cambia. */
   emailReadOnly?: boolean;
+  /** El censo lo llama «Celular» (como el formato del conjunto). */
+  phoneLabel?: string;
 }
 
 type TextField = Exclude<keyof PersonProfileValues, "documentType">;
@@ -56,6 +58,7 @@ export function PersonProfileFields<T extends FieldValues & PersonProfileValues>
   errors,
   idPrefix,
   emailReadOnly = false,
+  phoneLabel = "Teléfono",
 }: PersonProfileFieldsProps<T>) {
   const errorOf = (name: keyof PersonProfileValues) => errors[name]?.message as string | undefined;
 
@@ -111,7 +114,7 @@ export function PersonProfileFields<T extends FieldValues & PersonProfileValues>
           )}
         />
       </FormField>
-      {CONTACT_FIELDS.map(textField)}
+      {CONTACT_FIELDS.map((field) => textField(field.name === "phone" ? { ...field, label: phoneLabel } : field))}
     </div>
   );
 }

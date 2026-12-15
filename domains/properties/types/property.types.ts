@@ -6,8 +6,21 @@ export type PropertyStatus = (typeof PROPERTY_STATUSES)[number];
 export const PROPERTY_OCCUPANCIES = ["OWNER_OCCUPIED", "LEASED", "VACANT"] as const;
 export type PropertyOccupancy = (typeof PROPERTY_OCCUPANCIES)[number];
 
-export const PROPERTY_RELATIONS = ["OWNER", "LESSEE"] as const;
+/** `RESIDENT`: persona que habita la unidad con el propietario o el arrendatario. */
+export const PROPERTY_RELATIONS = ["OWNER", "LESSEE", "RESIDENT"] as const;
 export type PropertyRelation = (typeof PROPERTY_RELATIONS)[number];
+
+/** Parentesco de un residente con el titular del hogar. */
+export const HOUSEHOLD_KINSHIPS = [
+  "SPOUSE",
+  "CHILD",
+  "PARENT",
+  "SIBLING",
+  "GRANDCHILD",
+  "OTHER_RELATIVE",
+  "NON_RELATIVE",
+] as const;
+export type HouseholdKinship = (typeof HOUSEHOLD_KINSHIPS)[number];
 
 export const OCCUPANT_STATUSES = ["PENDING", "CONFIRMED"] as const;
 export type OccupantStatus = (typeof OCCUPANT_STATUSES)[number];
@@ -33,9 +46,13 @@ export interface Property {
   /** Expensa común mensual en pesos; `null` mientras el administrador no la registra. */
   monthlyFee: number | null;
   occupancy: PropertyOccupancy | null;
+  /** «Inmobiliaria» del censo. */
+  managedByAgency: boolean;
+  agencyName: string | null;
   status: PropertyStatus;
   owners: number;
   lessees: number;
+  residents: number;
 }
 
 export interface PropertyReference {
@@ -44,7 +61,7 @@ export interface PropertyReference {
   unit: string;
 }
 
-/** Propietario o arrendatario de un inmueble, con los datos que registra el conjunto. */
+/** Propietario, arrendatario o residente de un inmueble, con los datos que registra el conjunto. */
 export interface Occupant {
   id: string;
   relation: PropertyRelation;
@@ -54,7 +71,18 @@ export interface Occupant {
   lastName: string | null;
   documentType: DocumentType | null;
   documentNumber: string | null;
+  /** Celular. */
   phone: string | null;
+  /** «Teléfono 1» del censo. */
+  landlinePhone: string | null;
+  /** «Teléfono 2» del censo. */
+  alternatePhone: string | null;
+  /** `AAAA-MM-DD`. */
+  birthDate: string | null;
+  /** Arrendatarios y residentes. */
+  arrivalOn: string | null;
+  /** Solo residentes. */
+  kinship: HouseholdKinship | null;
   property: PropertyReference;
 }
 

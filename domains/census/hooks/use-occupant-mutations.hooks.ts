@@ -7,11 +7,13 @@ import { notifyError } from "@/lib/actions/notify";
 import { unwrapAction } from "@/lib/actions/unwrap-action";
 import { occupantName } from "../content/census-labels";
 import { registerOccupant, removeOccupant, updateOccupant } from "../services/census.actions";
-import type { MemberProfileInput, RegisterOccupantInput } from "../validations/occupant.schema";
+import type { OccupantFormInput } from "../validations/occupant.schema";
 
-export function useRegisterOccupant(propertyId: string) {
+/** Alta de una persona en el inmueble que se indique en cada llamada. */
+export function useRegisterOccupant() {
   return useMutation({
-    mutationFn: (input: RegisterOccupantInput) => unwrapAction(registerOccupant(propertyId, input)),
+    mutationFn: ({ propertyId, input }: { propertyId: string; input: OccupantFormInput }) =>
+      unwrapAction(registerOccupant(propertyId, input)),
     onSuccess: (occupant) =>
       toast.success(`${occupantName(occupant)} quedó registrado como pendiente.`),
     onError: notifyError,
@@ -20,7 +22,7 @@ export function useRegisterOccupant(propertyId: string) {
 
 export function useUpdateOccupant(occupantId: string) {
   return useMutation({
-    mutationFn: (input: MemberProfileInput) => unwrapAction(updateOccupant(occupantId, input)),
+    mutationFn: (input: OccupantFormInput) => unwrapAction(updateOccupant(occupantId, input)),
     onSuccess: (occupant) => toast.success(`Datos de ${occupantName(occupant)} actualizados.`),
     onError: notifyError,
   });

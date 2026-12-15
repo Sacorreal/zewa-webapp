@@ -18,6 +18,8 @@ export const TENANT_ROUTES = {
   profile: "/conjunto/perfil",
   properties: "/conjunto/perfil/inmuebles",
   census: "/conjunto/perfil/censo",
+  censusVehicles: "/conjunto/perfil/censo/vehiculos",
+  censusPets: "/conjunto/perfil/censo/mascotas",
   documents: "/conjunto/perfil/contexto-ia",
   myProfile: "/conjunto/mi-perfil",
 } as const;

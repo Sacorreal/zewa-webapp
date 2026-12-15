@@ -10,17 +10,16 @@ import {
   refreshTenantViews,
   tenantCall,
 } from "@/lib/auth/tenant-call.server";
-import type { CsvImportResult } from "@/lib/forms/csv-import";
+import type { CensusImportResult } from "../content/census-import";
 import type { CensusList } from "../types/census.types";
 import {
   type CensusListQuery,
-  memberProfileSchema,
+  occupantFormSchema,
   occupantIdSchema,
-  registerOccupantSchema,
-  toProfilePayload,
+  toOccupantPayload,
 } from "../validations/occupant.schema";
 
-/** Puente BFF del censo (propietarios y arrendatarios); el tenant lo resuelve zewa-api. */
+/** Puente BFF del censo (propietarios, arrendatarios y residentes); el tenant lo resuelve zewa-api. */
 
 const CENSUS_PATH = "/tenant/census";
 const occupantPath = (id: string) => `/tenant/occupants/${parseInput(occupantIdSchema, id)}`;
@@ -38,8 +37,8 @@ export async function registerOccupant(
 ): Promise<ActionResult<Occupant>> {
   return runAction(async () => {
     const id = parseInput(propertyIdSchema, propertyId);
-    const occupant = parseInput(registerOccupantSchema, input);
-    const body = { ...toProfilePayload(occupant), email: occupant.email, relation: occupant.relation };
+    const occupant = parseInput(occupantFormSchema, input);
+    const body = { ...toOccupantPayload(occupant), email: occupant.email, relation: occupant.relation };
     const created = await tenantCall((config) =>
       zewaApi
         .post<Occupant>(`/tenant/properties/${id}/occupants`, body, config)
@@ -52,7 +51,7 @@ export async function registerOccupant(
 
 export async function updateOccupant(id: string, input: unknown): Promise<ActionResult<Occupant>> {
   return runAction(async () => {
-    const body = toProfilePayload(parseInput(memberProfileSchema, input));
+    const body = toOccupantPayload(parseInput(occupantFormSchema, input));
     const updated = await tenantCall((config) =>
       zewaApi.patch<Occupant>(occupantPath(id), body, config).then(({ data }) => data),
     );
@@ -69,6 +68,6 @@ export async function removeOccupant(id: string): Promise<ActionResult<null>> {
   });
 }
 
-export async function importCensus(formData: FormData): Promise<ActionResult<CsvImportResult>> {
-  return runAction(() => importTenantCsv(`${CENSUS_PATH}/import`, formData));
+export async function importCensus(formData: FormData): Promise<ActionResult<CensusImportResult>> {
+  return runAction(() => importTenantCsv<CensusImportResult>(`${CENSUS_PATH}/import`, formData));
 }

@@ -46,6 +46,24 @@ const monthlyFeeField = z
 
 export const occupancySchema = z.enum(PROPERTY_OCCUPANCIES);
 
+/** Espejo de `AGENCY_NAME_MAX_LENGTH` de zewa-api. */
+export const AGENCY_NAME_MAX_LENGTH = 120;
+const agencyNameField = z
+  .string()
+  .trim()
+  .max(AGENCY_NAME_MAX_LENGTH, `El nombre de la inmobiliaria no puede superar ${AGENCY_NAME_MAX_LENGTH} caracteres.`);
+
+/** «Inmobiliaria SI/NO» del censo; sin inmobiliaria el nombre se borra. */
+export const propertyAgencySchema = z
+  .object({ managedByAgency: z.boolean(), agencyName: agencyNameField })
+  .transform(({ managedByAgency, agencyName }) => ({
+    managedByAgency,
+    agencyName: managedByAgency ? agencyName || null : null,
+  }));
+
+export type PropertyAgencyFormValues = z.input<typeof propertyAgencySchema>;
+export type PropertyAgencyInput = z.output<typeof propertyAgencySchema>;
+
 /** Lo que edita el administrador en la ficha; la ubicación es de la estructura del conjunto. */
 export const propertyValuesSchema = z.object({ coefficient: coefficientField, monthlyFee: monthlyFeeField });
 
@@ -54,6 +72,8 @@ export const updatePropertySchema = z
     coefficient: coefficientField.optional(),
     monthlyFee: monthlyFeeField.optional(),
     occupancy: occupancySchema.optional(),
+    managedByAgency: z.boolean().optional(),
+    agencyName: agencyNameField.nullable().optional(),
   })
   .refine(
     (value) => Object.values(value).some((field) => field !== undefined),

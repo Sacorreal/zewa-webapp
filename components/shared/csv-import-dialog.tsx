@@ -26,29 +26,35 @@ import {
   describeImport,
 } from "@/lib/forms/csv-import";
 
-interface CsvImportDialogProps {
+interface CsvImportDialogProps<T extends CsvImportResult> {
   title: string;
   description: string;
   /** Server Action que recibe el archivo en el campo `file`. */
-  action: (formData: FormData) => Promise<ActionResult<CsvImportResult>>;
+  action: (formData: FormData) => Promise<ActionResult<T>>;
   templateHref: string;
   columns: readonly CsvColumnHelp[];
   /** Sustantivo plural para el resumen («inmuebles», «registros»). */
   itemsLabel: string;
+  /** Resumen propio de la carga; por defecto, nuevos y actualizados con `itemsLabel`. */
+  describeResult?: (result: T) => string;
+  /** Aviso bajo la descripción (p. ej. tratamiento de datos personales). */
+  notice?: React.ReactNode;
 }
 
 /**
  * Carga masiva todo o nada: si una fila falla no se guarda nada y se listan
  * los errores por fila que devuelve zewa-api.
  */
-export function CsvImportDialog({
+export function CsvImportDialog<T extends CsvImportResult>({
   title,
   description,
   action,
   templateHref,
   columns,
   itemsLabel,
-}: CsvImportDialogProps) {
+  describeResult = (result) => describeImport(result, itemsLabel),
+  notice,
+}: CsvImportDialogProps<T>) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -56,7 +62,7 @@ export function CsvImportDialog({
   const [fileError, setFileError] = useState<string>();
   const upload = useMutation({
     mutationFn: (csv: File) => unwrapAction(action(toFormData({ file: csv }))),
-    onSuccess: (result) => toast.success(`Carga completada: ${describeImport(result, itemsLabel)}.`),
+    onSuccess: (result) => toast.success(`Carga completada: ${describeResult(result)}.`),
   });
   const rowErrors = upload.error instanceof ActionError ? upload.error.details.slice(1) : [];
 
@@ -102,9 +108,10 @@ export function CsvImportDialog({
           </DialogHeader>
 
           {upload.isSuccess ? (
-            <ImportSummary result={upload.data} itemsLabel={itemsLabel} />
+            <ImportSummary summary={describeResult(upload.data)} />
           ) : (
             <div className="flex flex-col gap-4">
+              {notice}
               <ColumnsHelp columns={columns} templateHref={templateHref} />
 
               <div className="flex flex-col gap-2">
@@ -205,11 +212,11 @@ function ColumnsHelp({
   );
 }
 
-function ImportSummary({ result, itemsLabel }: { result: CsvImportResult; itemsLabel: string }) {
+function ImportSummary({ summary }: { summary: string }) {
   return (
     <div className="flex items-start gap-3 rounded-lg bg-sage p-4 text-sm text-petrol">
       <CircleCheck className="size-5 shrink-0" aria-hidden="true" />
-      <p>Carga completada: {describeImport(result, itemsLabel)}.</p>
+      <p>Carga completada: {summary}.</p>
     </div>
   );
 }

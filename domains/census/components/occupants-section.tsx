@@ -5,7 +5,12 @@ import {
   RELATION_LABELS,
 } from "@/domains/properties/content/property-labels";
 import type { Occupant, PropertyRelation } from "@/domains/properties/types/property.types";
-import { occupantDocument, occupantName } from "../content/census-labels";
+import {
+  occupantDocument,
+  occupantHouseholdFacts,
+  occupantName,
+  occupantPhones,
+} from "../content/census-labels";
 import { OccupantFormDialog } from "./occupant-form-dialog";
 import { RemoveOccupantButton } from "./remove-occupant-button";
 
@@ -17,7 +22,7 @@ interface OccupantsSectionProps {
   lockedReason?: string;
 }
 
-/** Propietarios o arrendatarios de un inmueble, con alta, edición y retiro. */
+/** Propietarios, arrendatarios o residentes de un inmueble, con alta, edición y retiro. */
 export function OccupantsSection({
   propertyId,
   relation,
@@ -54,19 +59,19 @@ export function OccupantsSection({
                   <StatusPill {...OCCUPANT_STATUS_LABELS[occupant.status]} />
                 </div>
                 <span className="text-xs text-ink-soft tabular-nums">
-                  {occupantDocument(occupant)}
+                  {[occupantDocument(occupant), ...occupantHouseholdFacts(occupant)].join(" · ")}
                 </span>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft">
                   <span className="flex items-center gap-1">
                     <Mail className="size-3.5" aria-hidden="true" />
                     {occupant.email}
                   </span>
-                  {occupant.phone && (
-                    <span className="flex items-center gap-1">
+                  {occupantPhones(occupant).map((phone) => (
+                    <span key={phone} className="flex items-center gap-1 tabular-nums">
                       <Phone className="size-3.5" aria-hidden="true" />
-                      {occupant.phone}
+                      {phone}
                     </span>
-                  )}
+                  ))}
                 </div>
               </div>
               <div className="flex gap-1">

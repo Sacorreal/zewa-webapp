@@ -11,7 +11,7 @@ const FILTERS: readonly SelectFilter[] = [
   {
     param: "relation",
     label: "Filtrar por relación",
-    allLabel: "Propietarios y arrendatarios",
+    allLabel: "Todas las relaciones",
     options: PROPERTY_RELATIONS.map((relation) => ({
       value: relation,
       label: RELATION_LABELS[relation].plural,
