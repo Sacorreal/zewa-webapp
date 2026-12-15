@@ -16,6 +16,10 @@ function detailOf({ action, newValues }: SessionHistoryEntry): string | null {
       return value("memberName");
     case "COUNCIL_SESSION_CANCELLED":
       return value("reason");
+    case "COUNCIL_SESSION_CLOSED":
+      return typeof newValues.signed === "number" && typeof newValues.notSigned === "number"
+        ? `${newValues.signed} firmaron y ${newValues.notSigned} no firmaron`
+        : null;
     default:
       return null;
   }

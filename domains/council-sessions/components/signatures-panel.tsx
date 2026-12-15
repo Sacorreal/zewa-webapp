@@ -1,4 +1,4 @@
-import { CircleCheck, FileSignature } from "lucide-react";
+import { FileSignature } from "lucide-react";
 import { SectionHeader } from "@/components/layout/section-header";
 import type { CouncilSessionDetail, SignatureCandidate } from "../types/council-sessions.types";
 import { MySignaturePanel } from "./my-signature-panel";
@@ -37,11 +37,6 @@ export function SignaturesPanel({ session, canManage, candidates, mySignaturePre
       />
       {session.signers.length > 0 && (
         <SignersTable sessionId={session.id} signers={session.signers} canResend={canManage && collecting} />
-      )}
-      {collecting && session.allSignaturesAnswered && (
-        <Notice icon={CircleCheck}>
-          Todos los firmantes respondieron. El acta queda lista para el cierre con la hoja de firmas.
-        </Notice>
       )}
     </section>
   );

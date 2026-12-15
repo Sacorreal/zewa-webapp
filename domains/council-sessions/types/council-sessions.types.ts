@@ -111,8 +111,10 @@ export interface CouncilSessionDetail extends CouncilSessionSummary {
   mySigner: Signer | null;
   /** Si el acta se puede enviar a firma ahora. */
   canRequestSignatures: boolean;
-  /** Todos los firmantes respondieron: el acta queda lista para el cierre. */
-  allSignaturesAnswered: boolean;
+  /** Fecha de cierre (cuando respondió el último firmante). */
+  closedAt: string | null;
+  /** Acta firmada (acta + hoja de firmas); `null` hasta el cierre. */
+  signedMinutes: SignedMinutes | null;
   history: SessionHistoryEntry[];
 }
 
@@ -166,6 +168,13 @@ export interface MinutesSignaturePreview {
 export interface SignatureAnswerResult {
   answer: SignerAnswer;
   answeredAt: string;
+}
+
+export interface SignedMinutes {
+  fileName: string;
+  sizeBytes: number;
+  sha256: string;
+  url: string;
 }
 
 export interface SessionMinutes {

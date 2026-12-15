@@ -76,6 +76,7 @@ export const SESSION_HISTORY_LABELS: Record<string, string> = {
   COUNCIL_SIGNATURE_REQUEST_RESENT: "Solicitud de firma reenviada",
   COUNCIL_MINUTES_SIGNED: "Firmó el acta",
   COUNCIL_MINUTES_NOT_SIGNED: "No firmó el acta",
+  COUNCIL_SESSION_CLOSED: "Sesión cerrada con el acta firmada",
 };
 
 /** Etapas del expediente de la sesión. */

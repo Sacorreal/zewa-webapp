@@ -11,6 +11,7 @@ import type {
   SignatureCandidate,
 } from "../types/council-sessions.types";
 import { CancelSessionButton } from "./cancel-session-button";
+import { ClosedMinutesPanel } from "./closed-minutes-panel";
 import { InviteeResponsesTable } from "./invitee-responses-table";
 import { MinutesPanel } from "./minutes-panel";
 import { MyAttendanceResponse } from "./my-attendance-response";
@@ -28,7 +29,7 @@ interface CouncilSessionDetailProps {
   mySignaturePreviewUrl: string | null;
 }
 
-/** Expediente de la sesión por etapas: convocatoria y respuestas, acta y firmas. */
+/** Expediente de la sesión por etapas: convocatoria y respuestas, acta, firmas y cierre. */
 export function CouncilSessionDetail({
   session,
   canManage,
@@ -64,6 +65,14 @@ export function CouncilSessionDetail({
         </Fact>
         <Fact label="Acta">{session.minutesCode ?? "Sin cargar"}</Fact>
       </section>
+
+      {session.signedMinutes && session.minutes && (
+        <ClosedMinutesPanel
+          signedMinutes={session.signedMinutes}
+          originalUrl={session.minutes.url}
+          closedAt={session.closedAt}
+        />
+      )}
 
       {session.status === "CANCELLED" && (
         <p className="rounded-card border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
